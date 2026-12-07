@@ -1,0 +1,1492 @@
+
+
+/*
+|--------------------------------------------------------------------------
+| W3M2ENGENHARIAS - PAINEL PRINCIPAL
+| SPA + Bootstrap + Axios + JSON Server
+|--------------------------------------------------------------------------
+*/
+
+const API_URL = 'http://localhost:3001';
+
+const rotas = {
+    '/': 'Início',
+    '/empresas': 'Empresas',
+    '/empreendimentos': 'Empreendimentos',
+    '/imoveis': 'Imóveis',
+    '/equipes': 'Equipes Técnicas',
+    '/tecnicos': 'Técnicos Responsáveis',
+    '/servicos': 'Serviços e Vistorias',
+    '/relatorio': 'Relatórios'
+};
+
+let requisicaoAtual = 0;
+
+const conteudoInicial =
+    document.getElementById('app')?.innerHTML || '';
+
+/*
+|--------------------------------------------------------------------------
+| CONSULTAR API
+|--------------------------------------------------------------------------
+*/
+
+async function buscarDados(endpoint) {
+
+    const resposta = await axios.get(
+        `${API_URL}/${endpoint}`,
+        { timeout: 10000 }
+    );
+
+    if (!Array.isArray(resposta.data)) {
+        throw new Error('Resposta inválida da API.');
+    }
+
+    return resposta.data;
+}
+
+/*
+|--------------------------------------------------------------------------
+| MENSAGENS
+|--------------------------------------------------------------------------
+*/
+
+function mostrarMensagem(mensagem, tipo = 'warning') {
+
+    const elemento = document.getElementById('mensagemSistema');
+
+    if (!elemento) {
+        console.warn(mensagem);
+        return;
+    }
+
+    elemento.className = `alert alert-${tipo}`;
+    elemento.textContent = mensagem;
+    elemento.hidden = false;
+}
+
+/*
+|--------------------------------------------------------------------------
+| INDICADORES DO PAINEL
+|--------------------------------------------------------------------------
+*/
+
+async function carregarIndicadores() {
+
+    const indicadores = [
+        ['empresas', 'totalEmpresas'],
+        ['empreendimentos', 'totalEmpreendimentos'],
+        ['imoveis', 'totalImoveis'],
+        ['equipes', 'totalEquipes'],
+        ['tecnicos', 'totalTecnicos']
+    ];
+
+    try {
+
+        const resultados = await Promise.all(
+            indicadores.map(([endpoint]) =>
+                buscarDados(endpoint)
+            )
+        );
+
+        resultados.forEach((dados, indice) => {
+
+            const elemento = document.getElementById(
+                indicadores[indice][1]
+            );
+
+            if (elemento) {
+                elemento.textContent = dados.length;
+            }
+
+        });
+
+    } catch (erro) {
+
+        console.error('Erro nos indicadores:', erro);
+
+        mostrarMensagem(
+            'Não foi possível carregar os indicadores. Verifique a API.',
+            'danger'
+        );
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| CRIAR TABELA DOS MÓDULOS
+|--------------------------------------------------------------------------
+*/
+
+function criarTabela(dados) {
+
+    const tabela = document.createElement('div');
+    tabela.className = 'table-responsive';
+
+    const table = document.createElement('table');
+
+    table.className =
+        'table table-striped table-hover align-middle';
+
+    const cabecalho = document.createElement('thead');
+    const corpo = document.createElement('tbody');
+
+    const campos = Object.keys(dados[0]);
+
+    const linhaCabecalho = document.createElement('tr');
+
+    campos.forEach(campo => {
+
+        const th = document.createElement('th');
+
+        th.textContent =
+            campo.charAt(0).toUpperCase() + campo.slice(1);
+
+        linhaCabecalho.appendChild(th);
+
+    });
+
+    cabecalho.appendChild(linhaCabecalho);
+
+    dados.forEach(registro => {
+
+        const linha = document.createElement('tr');
+
+        campos.forEach(campo => {
+
+            const td = document.createElement('td');
+
+            const valor = registro[campo];
+
+            td.textContent =
+                valor !== null && typeof valor === 'object'
+                    ? JSON.stringify(valor)
+                    : String(valor ?? '');
+
+            linha.appendChild(td);
+
+        });
+
+        corpo.appendChild(linha);
+
+    });
+
+    table.appendChild(cabecalho);
+    table.appendChild(corpo);
+
+    tabela.appendChild(table);
+
+    return tabela;
+}
+
+/*
+|--------------------------------------------------------------------------
+| LOCALIZAR NOMES PELOS IDs
+|--------------------------------------------------------------------------
+*/
+
+function obterNomePorId(lista, id, campo = 'nome') {
+
+    const registro = lista.find(
+        item => String(item.id) === String(id)
+    );
+
+    return registro
+        ? registro[campo]
+        : `Registro não encontrado (${id || '-'})`;
+}
+
+/*
+|--------------------------------------------------------------------------
+| MÓDULO DE TÉCNICOS RESPONSÁVEIS
+|--------------------------------------------------------------------------
+*/
+
+async function renderizarTecnicos() {
+
+    const app = document.getElementById('app');
+    if (!app) return;
+
+    const numero = ++requisicaoAtual;
+
+    app.innerHTML = `
+        <section class="container-fluid py-4">
+
+            <h2 class="fw-bold mb-4">
+                <i class="bi bi-person-badge"></i>
+                Técnicos Responsáveis
+            </h2>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h5 id="tituloTecnico">Cadastrar Técnico</h5>
+
+                    <form id="formTecnico">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nome completo *</label>
+                                <input id="nomeTecnico"
+                                       class="form-control"
+                                       required maxlength="120">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">CPF</label>
+                                <input id="cpfTecnico"
+                                       class="form-control"
+                                       maxlength="14">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Especialidade *</label>
+                                <select id="especialidadeTecnico"
+                                        class="form-select" required>
+                                    <option value="">Selecione</option>
+                                    <option>Elétrica</option>
+                                    <option>Hidráulica</option>
+                                    <option>Construção Civil</option>
+                                    <option>Pintura</option>
+                                    <option>Acabamento</option>
+                                    <option>Engenharia Civil</option>
+                                    <option>Engenharia Elétrica</option>
+                                    <option>Outros</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Telefone</label>
+                                <input id="telefoneTecnico"
+                                       class="form-control">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">E-mail</label>
+                                <input id="emailTecnico"
+                                       type="email"
+                                       class="form-control">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Situação</label>
+                                <select id="statusTecnico"
+                                        class="form-select">
+                                    <option value="Ativo">Ativo</option>
+                                    <option value="Inativo">Inativo</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <button class="btn btn-success" type="submit">
+                            <i class="bi bi-save"></i> Salvar Técnico
+                        </button>
+
+                        <button class="btn btn-secondary"
+                                type="button"
+                                id="cancelarTecnico" hidden>
+                            Cancelar
+                        </button>
+
+                    </form>
+
+                    <div id="mensagemTecnico" class="mt-3"></div>
+
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h5>Profissionais Cadastrados</h5>
+
+                    <input id="pesquisaTecnico"
+                           class="form-control my-3"
+                           placeholder="Pesquisar técnico...">
+
+                    <div id="listaTecnicos">
+                        Carregando...
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    `;
+
+    let tecnicos = [];
+    let tecnicoEditando = null;
+
+    const form = document.getElementById('formTecnico');
+    const lista = document.getElementById('listaTecnicos');
+    const mensagem = document.getElementById('mensagemTecnico');
+    const pesquisa = document.getElementById('pesquisaTecnico');
+
+    function informar(texto, erro = false) {
+
+        mensagem.textContent = texto;
+
+        mensagem.className = erro
+            ? 'text-danger mt-3'
+            : 'text-success mt-3';
+    }
+
+    function limparFormulario() {A
+
+        form.reset();
+        tecnicoEditando = null;
+
+        document.getElementById('tituloTecnico').textContent =
+            'Cadastrar Técnico';
+
+        document.getElementById('cancelarTecnico').hidden = true;
+    }
+
+    function listarTecnicos() {
+
+        const termo = pesquisa.value.trim().toLowerCase();
+
+        const filtrados = tecnicos.filter(t =>
+            (t.nome || '').toLowerCase().includes(termo) ||
+            (t.especialidade || '').toLowerCase().includes(termo)
+        );
+
+        if (!filtrados.length) {
+
+            lista.innerHTML = `
+                <div class="alert alert-info">
+                    Nenhum técnico encontrado.
+                </div>
+            `;
+
+            return;
+        }
+
+        const tabela = document.createElement('div');
+        tabela.className = 'table-responsive';
+
+        const table = document.createElement('table');
+        table.className = 'table table-striped table-hover';
+
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Especialidade</th>
+                    <th>Telefone</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const corpo = table.querySelector('tbody');
+
+        filtrados.forEach(tecnico => {
+
+            const linha = document.createElement('tr');
+
+            [
+                tecnico.nome,
+                tecnico.especialidade,
+                tecnico.telefone || '-',
+                tecnico.status || 'Ativo'
+            ].forEach(valor => {
+
+                const td = document.createElement('td');
+                td.textContent = valor || '';
+
+                linha.appendChild(td);
+            });
+
+            const acoes = document.createElement('td');
+
+            const editar = document.createElement('button');
+
+            editar.className = 'btn btn-sm btn-warning me-2';
+            editar.textContent = 'Editar';
+
+            editar.addEventListener('click', () => {
+
+                tecnicoEditando = tecnico.id;
+
+                document.getElementById('nomeTecnico').value =
+                    tecnico.nome || '';
+
+                document.getElementById('cpfTecnico').value =
+                    tecnico.cpf || '';
+
+                document.getElementById('especialidadeTecnico').value =
+                    tecnico.especialidade || '';
+
+                document.getElementById('telefoneTecnico').value =
+                    tecnico.telefone || '';
+
+                document.getElementById('emailTecnico').value =
+                    tecnico.email || '';
+
+                document.getElementById('statusTecnico').value =
+                    tecnico.status || 'Ativo';
+
+                document.getElementById('tituloTecnico').textContent =
+                    'Editar Técnico';
+
+                document.getElementById('cancelarTecnico').hidden = false;
+
+                form.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            const excluir = document.createElement('button');
+
+            excluir.className = 'btn btn-sm btn-danger';
+            excluir.textContent = 'Excluir';
+
+            excluir.addEventListener('click', async () => {
+
+                if (!confirm(`Deseja excluir ${tecnico.nome}?`)) return;
+
+                try {
+
+                    await axios.delete(
+                        `${API_URL}/tecnicos/${encodeURIComponent(tecnico.id)}`
+                    );
+
+                    informar('Técnico excluído com sucesso!');
+
+                    await carregarLista();
+
+                } catch (erro) {
+
+                    console.error(erro);
+                    informar('Erro ao excluir técnico.', true);
+                }
+            });
+
+            acoes.append(editar, excluir);
+            linha.appendChild(acoes);
+            corpo.appendChild(linha);
+        });
+
+        tabela.appendChild(table);
+
+        lista.innerHTML = '';
+        lista.appendChild(tabela);
+    }
+
+    async function carregarLista() {
+
+        try {
+
+            tecnicos = await buscarDados('tecnicos');
+
+            if (numero !== requisicaoAtual) return;
+
+            listarTecnicos();
+
+        } catch (erro) {
+
+            console.error(erro);
+
+            lista.innerHTML = `
+                <div class="alert alert-danger">
+                    Erro ao carregar técnicos. Verifique a API na porta 3001.
+                </div>
+            `;
+        }
+    }
+
+    form.addEventListener('submit', async evento => {
+
+        evento.preventDefault();
+
+        const dados = {
+
+            nome: document.getElementById('nomeTecnico').value.trim(),
+
+            cpf: document.getElementById('cpfTecnico').value.trim(),
+
+            especialidade:
+                document.getElementById('especialidadeTecnico').value,
+
+            telefone:
+                document.getElementById('telefoneTecnico').value.trim(),
+
+            email:
+                document.getElementById('emailTecnico').value.trim(),
+
+            status:
+                document.getElementById('statusTecnico').value
+        };
+
+        try {
+
+            const editando = tecnicoEditando !== null;
+
+            const url = editando
+                ? `${API_URL}/tecnicos/${encodeURIComponent(tecnicoEditando)}`
+                : `${API_URL}/tecnicos`;
+
+            await axios({
+                method: editando ? 'put' : 'post',
+                url,
+                data: dados,
+                timeout: 10000
+            });
+
+            informar(
+                editando
+                    ? 'Técnico atualizado com sucesso!'
+                    : 'Técnico cadastrado com sucesso!'
+            );
+
+            limparFormulario();
+
+            await carregarLista();
+
+        } catch (erro) {
+
+            console.error(erro);
+            informar('Não foi possível salvar o técnico.', true);
+        }
+    });
+
+    document.getElementById('cancelarTecnico')
+        .addEventListener('click', limparFormulario);
+
+    pesquisa.addEventListener('input', listarTecnicos);
+
+    if (numero === requisicaoAtual) {
+        await carregarLista();
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| ABRIR FORMULÁRIO DE NOVA VISTORIA
+|--------------------------------------------------------------------------
+*/
+
+async function abrirFormularioServico() {
+
+    const area = document.getElementById('formularioServico');
+
+    if (!area) return;
+
+    area.innerHTML = `
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-plus"></i>
+                    Nova Vistoria Técnica
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <form id="formServico">
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Imóvel *</label>
+                            <select id="id_imovel"
+                                    class="form-select" required>
+                                <option value="">Carregando imóveis...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Equipe responsável *
+                            </label>
+                            <select id="id_equipe"
+                                    class="form-select" required>
+                                <option value="">Carregando equipes...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Técnico responsável
+                            </label>
+                            <select id="id_tecnico"
+                                    class="form-select">
+                                <option value="">
+                                    Selecione o técnico
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Data da vistoria *
+                            </label>
+                            <input type="date"
+                                   id="dataServico"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Tipo de serviço *
+                            </label>
+                            <select id="tipoServico"
+                                    class="form-select" required>
+                                <option value="Manutenção">Manutenção</option>
+                                <option value="Inspeção">Inspeção</option>
+                                <option value="Vistoria técnica">
+                                    Vistoria técnica
+                                </option>
+                                <option value="Entrega de imóvel">
+                                    Entrega de imóvel
+                                </option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status *</label>
+                            <select id="statusServico"
+                                    class="form-select" required>
+                                <option value="Pendente">Pendente</option>
+                                <option value="Em andamento">
+                                    Em andamento
+                                </option>
+                                <option value="Concluída">Concluída</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label">
+                                Descrição da vistoria *
+                            </label>
+                            <textarea id="descricaoServico"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="2000"
+                                      required></textarea>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="form-label">
+                                Observações adicionais
+                            </label>
+                            <textarea id="observacoesServico"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="2000"></textarea>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save"></i>
+                        Salvar Vistoria
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            id="cancelarFormulario">
+                        Cancelar
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    `;
+
+    document.getElementById('cancelarFormulario')
+        .addEventListener('click', () => {
+            area.innerHTML = '';
+        });
+
+    await carregarOpcoesFormulario();
+
+    const formulario = document.getElementById('formServico');
+
+    if (formulario) {
+        formulario.addEventListener('submit', salvarServico);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| CARREGAR IMÓVEIS, EQUIPES E TÉCNICOS
+|--------------------------------------------------------------------------
+*/
+
+async function carregarOpcoesFormulario() {
+
+    const campoImovel = document.getElementById('id_imovel');
+    const campoEquipe = document.getElementById('id_equipe');
+    const campoTecnico = document.getElementById('id_tecnico');
+
+    if (!campoImovel || !campoEquipe || !campoTecnico) return;
+
+    try {
+
+        const [imoveis, equipes, tecnicos] = await Promise.all([
+            buscarDados('imoveis'),
+            buscarDados('equipes'),
+            buscarDados('tecnicos')
+        ]);
+
+        if (
+            !campoImovel.isConnected ||
+            !campoEquipe.isConnected ||
+            !campoTecnico.isConnected
+        ) return;
+
+        campoImovel.innerHTML =
+            '<option value="">Selecione o imóvel</option>';
+
+        campoEquipe.innerHTML =
+            '<option value="">Selecione a equipe</option>';
+
+        campoTecnico.innerHTML =
+            '<option value="">Selecione o técnico</option>';
+
+        imoveis.forEach(imovel => {
+
+            const option = document.createElement('option');
+
+            option.value = imovel.id;
+
+            option.textContent =
+                imovel.identificacao || `Imóvel ${imovel.id}`;
+
+            campoImovel.appendChild(option);
+        });
+
+        equipes.forEach(equipe => {
+
+            const option = document.createElement('option');
+
+            option.value = equipe.id;
+
+            option.textContent =
+                equipe.nome || `Equipe ${equipe.id}`;
+
+            campoEquipe.appendChild(option);
+        });
+
+        tecnicos
+            .filter(tecnico =>
+                (tecnico.status || 'Ativo') === 'Ativo'
+            )
+            .forEach(tecnico => {
+
+                const option = document.createElement('option');
+
+                option.value = tecnico.id;
+
+                option.textContent =
+                    `${tecnico.nome} - ${tecnico.especialidade || 'Sem especialidade'}`;
+
+                campoTecnico.appendChild(option);
+            });
+
+        campoImovel.disabled = imoveis.length === 0;
+        campoEquipe.disabled = equipes.length === 0;
+
+        campoTecnico.disabled = !tecnicos.some(
+            tecnico => (tecnico.status || 'Ativo') === 'Ativo'
+        );
+
+        if (!imoveis.length || !equipes.length) {
+
+            mostrarMensagem(
+                'Cadastre pelo menos um imóvel e uma equipe antes de registrar a vistoria.',
+                'warning'
+            );
+        }
+
+        if (!tecnicos.some(
+            tecnico => (tecnico.status || 'Ativo') === 'Ativo'
+        )) {
+
+            mostrarMensagem(
+                'Nenhum técnico ativo cadastrado. Você poderá cadastrar técnicos no módulo Técnicos.',
+                'warning'
+            );
+        }
+
+    } catch (erro) {
+
+        console.error('Erro ao carregar opções:', erro);
+
+        mostrarMensagem(
+            'Erro ao carregar imóveis, equipes ou técnicos.',
+            'danger'
+        );
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| SALVAR VISTORIA
+|--------------------------------------------------------------------------
+*/
+
+async function salvarServico(event) {
+
+    event.preventDefault();
+
+    const formulario = event.currentTarget;
+
+    const botao = formulario.querySelector(
+        'button[type="submit"]'
+    );
+
+    const dados = {
+
+        id_imovel:
+            document.getElementById('id_imovel').value,
+
+        id_equipe:
+            document.getElementById('id_equipe').value,
+
+        id_tecnico:
+            document.getElementById('id_tecnico').value,
+
+        data:
+            document.getElementById('dataServico').value,
+
+        status:
+            document.getElementById('statusServico').value,
+
+        descricao:
+            document.getElementById('descricaoServico').value.trim(),
+
+        tipo_servico:
+            document.getElementById('tipoServico').value,
+
+        observacoes:
+            document.getElementById('observacoesServico').value.trim()
+    };
+
+    if (
+        !dados.id_imovel ||
+        !dados.id_equipe ||
+        !dados.data ||
+        !dados.descricao
+    ) {
+
+        alert('Preencha todos os campos obrigatórios.');
+
+        return;
+    }
+
+    try {
+
+        botao.disabled = true;
+        botao.textContent = 'Salvando...';
+
+        await axios.post(
+            `${API_URL}/servicos`,
+            dados,
+            { timeout: 10000 }
+        );
+
+        alert('Vistoria cadastrada com sucesso!');
+
+        document.getElementById('formularioServico')
+            .innerHTML = '';
+
+        await renderizarServicos();
+
+    } catch (erro) {
+
+        console.error('Erro ao salvar vistoria:', erro);
+
+        alert(
+            'Não foi possível salvar a vistoria. Verifique o JSON Server.'
+        );
+
+    } finally {
+
+        if (botao.isConnected) {
+
+            botao.disabled = false;
+
+            botao.innerHTML =
+                '<i class="bi bi-save"></i> Salvar Vistoria';
+        }
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| EXCLUIR VISTORIA
+|--------------------------------------------------------------------------
+*/
+
+async function excluirServico(id) {
+
+    if (!confirm('Deseja realmente excluir esta vistoria?')) {
+        return;
+    }
+
+    try {
+
+        await axios.delete(
+            `${API_URL}/servicos/${encodeURIComponent(id)}`,
+            { timeout: 10000 }
+        );
+
+        alert('Vistoria excluída com sucesso!');
+
+        await renderizarServicos();
+
+    } catch (erro) {
+
+        console.error('Erro ao excluir vistoria:', erro);
+
+        alert('Não foi possível excluir a vistoria.');
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| MÓDULO DE SERVIÇOS E VISTORIAS
+|--------------------------------------------------------------------------
+*/
+
+async function renderizarServicos() {
+
+    const app = document.getElementById('app');
+
+    if (!app) return;
+
+    const numero = ++requisicaoAtual;
+
+    app.innerHTML = `
+        <section class="container-fluid py-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2 mb-4">
+
+                <div>
+                    <h2 class="fw-bold">
+                        <i class="bi bi-clipboard-check"></i>
+                        Serviços e Vistorias
+                    </h2>
+
+                    <p class="text-muted">
+                        Registre, consulte e acompanhe
+                        suas vistorias técnicas.
+                    </p>
+                </div>
+
+                <button class="btn btn-primary"
+                        id="novaVistoria">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Nova Vistoria
+
+                </button>
+
+            </div>
+
+            <div id="formularioServico"></div>
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+                            Vistorias Registradas
+                        </h5>
+
+                        <button class="btn btn-outline-primary btn-sm"
+                                id="atualizarServicos">
+
+                            <i class="bi bi-arrow-clockwise"></i>
+                            Atualizar
+
+                        </button>
+
+                    </div>
+
+                    <div id="listaServicos">
+
+                        <div class="text-center p-4">
+                            <div class="spinner-border text-primary"></div>
+                            <p class="mt-2">Carregando vistorias...</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+    `;
+
+    const botaoNova = document.getElementById('novaVistoria');
+
+    botaoNova.addEventListener(
+        'click',
+        abrirFormularioServico
+    );
+
+    document.getElementById('atualizarServicos')
+        .addEventListener('click', renderizarServicos);
+
+    await carregarListaServicos(numero);
+}
+
+/*
+|--------------------------------------------------------------------------
+| CARREGAR LISTA DE VISTORIAS
+|--------------------------------------------------------------------------
+*/
+
+async function carregarListaServicos(numero) {
+
+    const lista = document.getElementById('listaServicos');
+
+    if (!lista) return;
+
+    try {
+
+        const [servicos, imoveis, equipes, tecnicos] =
+            await Promise.all([
+
+                buscarDados('servicos'),
+                buscarDados('imoveis'),
+                buscarDados('equipes'),
+                buscarDados('tecnicos')
+
+            ]);
+
+        if (
+            numero !== requisicaoAtual ||
+            !lista.isConnected
+        ) return;
+
+        lista.innerHTML = '';
+
+        if (servicos.length === 0) {
+
+            lista.innerHTML = `
+                <div class="alert alert-info">
+                    Nenhuma vistoria cadastrada.
+                    Clique em Nova Vistoria para começar.
+                </div>
+            `;
+
+            return;
+        }
+
+        const tabela = document.createElement('div');
+
+        tabela.className = 'table-responsive';
+
+        const table = document.createElement('table');
+
+        table.className =
+            'table table-striped table-hover align-middle';
+
+        const cabecalho = document.createElement('thead');
+
+        cabecalho.innerHTML = `
+            <tr>
+                <th>Data</th>
+                <th>Imóvel</th>
+                <th>Equipe</th>
+                <th>Técnico</th>
+                <th>Serviço</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        `;
+
+        const corpo = document.createElement('tbody');
+
+        servicos.forEach(servico => {
+
+            const linha = document.createElement('tr');
+
+            const imovel = obterNomePorId(
+                imoveis,
+                servico.id_imovel,
+                'identificacao'
+            );
+
+            const equipe = obterNomePorId(
+                equipes,
+                servico.id_equipe
+            );
+
+            const tecnico = servico.id_tecnico
+                ? obterNomePorId(
+                    tecnicos,
+                    servico.id_tecnico
+                )
+                : 'Não informado';
+
+            const valores = [
+
+                servico.data || '-',
+                imovel,
+                equipe,
+                tecnico,
+                servico.tipo_servico || '-',
+                servico.status || '-'
+
+            ];
+
+            valores.forEach((valor, indice) => {
+
+                const td = document.createElement('td');
+
+                td.textContent = valor;
+
+                if (indice === 5) {
+
+                    const status = String(valor).toLowerCase();
+
+                    td.className =
+                        status === 'concluída'
+                            ? 'text-success fw-bold'
+                            : status === 'pendente'
+                                ? 'text-warning fw-bold'
+                                : 'text-primary fw-bold';
+                }
+
+                linha.appendChild(td);
+            });
+
+            const acoes = document.createElement('td');
+
+            const excluir = document.createElement('button');
+
+            excluir.className = 'btn btn-sm btn-danger';
+
+            excluir.innerHTML =
+                '<i class="bi bi-trash"></i> Excluir';
+
+            excluir.addEventListener('click', () => {
+
+                excluirServico(servico.id);
+
+            });
+
+            acoes.appendChild(excluir);
+
+            linha.appendChild(acoes);
+
+            corpo.appendChild(linha);
+        });
+
+        table.appendChild(cabecalho);
+        table.appendChild(corpo);
+
+        tabela.appendChild(table);
+
+        lista.appendChild(tabela);
+
+        const contador = document.createElement('p');
+
+        contador.className = 'text-muted mt-3';
+
+        contador.textContent =
+            `Total de vistorias: ${servicos.length}`;
+
+        lista.appendChild(contador);
+
+    } catch (erro) {
+
+        if (numero !== requisicaoAtual) return;
+
+        console.error(
+            'Erro ao carregar serviços:',
+            erro
+        );
+
+        lista.innerHTML = `
+            <div class="alert alert-danger">
+                Não foi possível carregar as vistorias.
+
+                Verifique se o JSON Server está funcionando
+                e se o endpoint /servicos está disponível.
+            </div>
+        `;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| RENDERIZAR OUTROS MÓDULOS
+|--------------------------------------------------------------------------
+*/
+
+async function renderizarModulo(rota) {
+
+    if (rota === '/servicos') {
+        return renderizarServicos();
+    }
+
+    if (rota === '/tecnicos') {
+        return renderizarTecnicos();
+    }
+
+    if (rota === '/imoveis') {
+    return moduloImoveis();
+}
+    const app = document.getElementById('app');
+
+    if (!app) return;
+
+    const numero = ++requisicaoAtual;
+
+    const endpoints = {
+
+        '/empresas': 'empresas',
+        '/empreendimentos': 'empreendimentos',
+        '/imoveis': 'imoveis',
+        '/equipes': 'equipes',
+        '/relatorio': 'relatorios'
+
+    };
+
+    const endpoint = endpoints[rota];
+
+    if (!endpoint) return;
+
+    app.innerHTML = `
+        <section class="container-fluid py-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2 mb-4">
+
+                <h2 class="fw-bold">
+                    ${rotas[rota]}
+                </h2>
+
+                <button class="btn btn-outline-primary"
+                        id="atualizarDados">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Atualizar dados
+
+                </button>
+
+            </div>
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <div id="carregamento">
+                        <div class="spinner-border text-primary"></div>
+                        <p>Carregando informações...</p>
+                    </div>
+
+                    <div id="resultado"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+    `;
+
+    document.getElementById('atualizarDados')
+        .addEventListener('click', () => {
+            renderizarModulo(rota);
+        });
+
+    try {
+
+        const dados = await buscarDados(endpoint);
+
+        if (numero !== requisicaoAtual) return;
+
+        const resultado =
+            document.getElementById('resultado');
+
+        document.getElementById('carregamento')?.remove();
+
+        if (!resultado) return;
+
+        if (dados.length === 0) {
+
+            resultado.innerHTML = `
+                <div class="alert alert-info">
+                    Nenhum registro encontrado neste módulo.
+                </div>
+            `;
+
+            return;
+        }
+
+        resultado.appendChild(criarTabela(dados));
+
+        const contador = document.createElement('p');
+
+        contador.className = 'text-muted mt-3';
+
+        contador.textContent =
+            `Total de registros: ${dados.length}`;
+
+        resultado.appendChild(contador);
+
+    } catch (erro) {
+
+        if (numero !== requisicaoAtual) return;
+
+        console.error('Erro ao carregar módulo:', erro);
+
+        const carregamento =
+            document.getElementById('carregamento');
+
+        if (carregamento) {
+
+            carregamento.innerHTML = `
+                <div class="alert alert-danger">
+                    Erro ao consultar a API na porta 3001.
+                    Verifique se o JSON Server está funcionando.
+                </div>
+            `;
+        }
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| ATUALIZAR MENU
+|--------------------------------------------------------------------------
+*/
+
+function atualizarMenu() {
+
+    document.querySelectorAll('[data-link]').forEach(link => {
+
+        link.classList.toggle(
+            'active',
+            link.getAttribute('href') ===
+            window.location.pathname
+        );
+
+    });
+}
+
+/*
+|--------------------------------------------------------------------------
+| NAVEGAÇÃO
+|--------------------------------------------------------------------------
+*/
+
+function navegar(rota) {
+
+    if (!rotas[rota]) {
+        rota = '/';
+    }
+
+    if (window.location.pathname !== rota) {
+
+        history.pushState({}, '', rota);
+
+    }
+
+    renderizarPagina();
+}
+
+/*
+|--------------------------------------------------------------------------
+| RENDERIZAR PÁGINA
+|--------------------------------------------------------------------------
+*/
+
+function renderizarPagina() {
+
+    const rota = window.location.pathname;
+
+    const app = document.getElementById('app');
+
+    if (!app) return;
+
+    atualizarMenu();
+
+    if (rota === '/') {
+
+        requisicaoAtual++;
+
+        app.innerHTML = conteudoInicial;
+
+        carregarIndicadores();
+
+        return;
+    }
+
+    if (!rotas[rota]) {
+
+        history.replaceState({}, '', '/');
+
+        renderizarPagina();
+
+        return;
+    }
+
+    renderizarModulo(rota);
+}
+
+/*
+|--------------------------------------------------------------------------
+| INTERCEPTAR LINKS DO SISTEMA
+|--------------------------------------------------------------------------
+*/
+
+document.addEventListener('click', event => {
+
+    const link = event.target.closest('a[data-link]');
+
+    if (!link) return;
+
+    if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+
+    navegar(link.getAttribute('href'));
+});
+
+/*
+|--------------------------------------------------------------------------
+| VOLTAR E AVANÇAR NO NAVEGADOR
+|--------------------------------------------------------------------------
+*/
+
+window.addEventListener('popstate', renderizarPagina);
+
+/*
+|--------------------------------------------------------------------------
+| INICIALIZAÇÃO
+|--------------------------------------------------------------------------
+*/
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    renderizarPagina();
+
+});
+
