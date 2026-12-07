@@ -1,3 +1,4 @@
+
 /* =====================================================
    W3M2ENGENHARIAS
    APLICAÇÃO PRINCIPAL
@@ -6,9 +7,8 @@
 
 import { carregarRota } from './router.js';
 
-
 // =====================================================
-// INICIALIZAÇÃO DA APLICAÇÃO
+// INICIALIZAÇÃO
 // =====================================================
 
 async function iniciarAplicacao() {
@@ -25,47 +25,46 @@ async function iniciarAplicacao() {
 
         console.error('Erro ao iniciar aplicação:', erro);
 
-        document.getElementById('app').innerHTML = `
+        const app = document.getElementById('app');
 
-            <div class="alert alert-danger">
+        if (app) {
 
-                <h4>
-                    <i class="bi bi-exclamation-triangle"></i>
-                    Erro ao carregar o sistema
-                </h4>
+            app.innerHTML = `
+                <div class="alert alert-danger">
 
-                <p>
-                    Não foi possível carregar o módulo solicitado.
-                </p>
+                    <h4>
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Erro ao carregar o sistema
+                    </h4>
 
-                <button
-                    class="btn btn-primary"
-                    onclick="location.reload()">
+                    <p>
+                        Não foi possível carregar o módulo solicitado.
+                    </p>
 
-                    Tentar novamente
+                    <button
+                        class="btn btn-primary"
+                        onclick="location.reload()">
+                        Tentar novamente
+                    </button>
 
-                </button>
+                </div>
+            `;
 
-            </div>
-
-        `;
+        }
 
     }
 
 }
 
-
 // =====================================================
-// REGISTRO DO SERVICE WORKER
+// REGISTRAR SERVICE WORKER
 // =====================================================
 
 async function registrarServiceWorker() {
 
     if (!('serviceWorker' in navigator)) {
 
-        console.warn(
-            'Este navegador não suporta Service Worker.'
-        );
+        console.warn('Service Worker não suportado.');
 
         return;
 
@@ -73,8 +72,21 @@ async function registrarServiceWorker() {
 
     try {
 
+        const caminhoSW = new URL(
+            '../service-worker.js',
+            import.meta.url
+        );
+
+        const caminhoBase = new URL(
+            '../',
+            import.meta.url
+        );
+
         const registro = await navigator.serviceWorker.register(
-            '/service-worker.js'
+            caminhoSW,
+            {
+                scope: caminhoBase.pathname
+            }
         );
 
         console.log(
@@ -93,9 +105,8 @@ async function registrarServiceWorker() {
 
 }
 
-
 // =====================================================
-// EVENTO DE INICIALIZAÇÃO
+// INICIALIZAÇÃO DO SISTEMA
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
