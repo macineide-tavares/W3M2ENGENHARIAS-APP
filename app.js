@@ -1,0 +1,108 @@
+
+/* =====================================================
+   W3M2ENGENHARIAS
+   APLICAÇÃO PRINCIPAL
+   SPA + PWA + BOOTSTRAP
+===================================================== */
+
+import { carregarRota } from './router.js';
+
+
+// =====================================================
+// INICIALIZAÇÃO DA APLICAÇÃO
+// =====================================================
+
+async function iniciarAplicacao() {
+
+    console.log('W3M2Engenharias iniciado!');
+
+    try {
+
+        await carregarRota();
+
+        console.log('Aplicação carregada com sucesso!');
+
+    } catch (erro) {
+
+        console.error('Erro ao iniciar aplicação:', erro);
+
+        document.getElementById('app').innerHTML = `
+
+            <div class="alert alert-danger">
+
+                <h4>
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Erro ao carregar o sistema
+                </h4>
+
+                <p>
+                    Não foi possível carregar o módulo solicitado.
+                </p>
+
+                <button
+                    class="btn btn-primary"
+                    onclick="location.reload()">
+
+                    Tentar novamente
+
+                </button>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+// =====================================================
+// REGISTRO DO SERVICE WORKER
+// =====================================================
+
+async function registrarServiceWorker() {
+
+    if (!('serviceWorker' in navigator)) {
+
+        console.warn(
+            'Este navegador não suporta Service Worker.'
+        );
+
+        return;
+
+    }
+
+    try {
+
+        const registro = await navigator.serviceWorker.register(
+            '/service-worker.js'
+        );
+
+        console.log(
+            'Service Worker registrado:',
+            registro.scope
+        );
+
+    } catch (erro) {
+
+        console.error(
+            'Erro ao registrar Service Worker:',
+            erro
+        );
+
+    }
+
+}
+
+
+// =====================================================
+// EVENTO DE INICIALIZAÇÃO
+// =====================================================
+
+document.addEventListener('DOMContentLoaded', async () => {
+
+    await iniciarAplicacao();
+
+    await registrarServiceWorker();
+
+});
