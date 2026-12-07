@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -6,661 +7,130 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="theme-color" content="#123b70">
-
     <meta name="description"
-          content="W3M2Engenharias - Sistema de Gestão de Vistorias Técnicas">
+          content="W3M2Engenharias - Sistema de Gestão Técnica">
 
-    <title>W3M2Engenharias | Gestão de Vistorias</title>
+    <title>W3M2Engenharias | Gestão Técnica</title>
 
     <!-- PWA -->
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="manifest" href="./manifest.json">
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-          rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet">
 
     <!-- CSS próprio -->
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="./css/style.css">
 
 </head>
 
 <body>
 
-<!-- =====================================================
-     MENU SUPERIOR
-===================================================== -->
+    <!-- MENU PRINCIPAL -->
 
-<nav class="navbar navbar-expand-lg navbar-dark shadow"
-     style="background:#123b70">
+    <nav class="navbar navbar-expand-lg navbar-dark shadow"
+         style="background:#123b70">
 
-    <div class="container-fluid">
+        <div class="container-fluid">
 
-        <a class="navbar-brand fw-bold"
-           href="/"
-           data-link>
+            <a class="navbar-brand fw-bold" href="#/">
+                <i class="bi bi-buildings"></i>
+                W3M2Engenharias
+            </a>
 
-            <i class="bi bi-buildings"></i>
-            W3M2Engenharias
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal"
+                    aria-expanded="false"
+                    aria-label="Abrir menu">
 
-        </a>
+                <span class="navbar-toggler-icon"></span>
 
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#menuPrincipal"
-                aria-controls="menuPrincipal"
-                aria-expanded="false"
-                aria-label="Abrir menu">
+            </button>
 
-            <span class="navbar-toggler-icon"></span>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
 
-        </button>
+                <ul class="navbar-nav ms-auto">
 
-        <div class="collapse navbar-collapse"
-             id="menuPrincipal">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#/">
+                            <i class="bi bi-house"></i> Início
+                        </a>
+                    </li>
 
-            <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#/empresas">
+                            <i class="bi bi-buildings"></i> Empresas
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="/"
-                       data-link>
-                        <i class="bi bi-house"></i>
-                        Início
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#/empreendimentos">
+                            <i class="bi bi-building"></i> Empreendimentos
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="/empresas"
-                       data-link>
-                        Empresas
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#/servicos">
+                            <i class="bi bi-clipboard-check"></i> Serviços
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="/empreendimentos"
-                       data-link>
-                        Empreendimentos
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#/relatorio">
+                            <i class="bi bi-file-earmark-text"></i> Relatórios
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="/imoveis"
-                       data-link>
-                        Imóveis
-                    </a>
-                </li>
+                </ul>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="/equipes"
-                       data-link>
-                        Equipes
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="/servicos"
-                       data-link>
-                        <i class="bi bi-clipboard-check"></i>
-                        Serviços
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link"
-                       href="/tecnicos"
-                       data-link>
-                        <i class="bi bi-person-badge"></i>
-                        Técnicos
-                    </a>
-                </li>
-
-            </ul>
+            </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
+    <!-- CONTEÚDO DA SPA -->
 
+    <main class="container-fluid py-4 px-3 px-md-4">
 
-<!-- =====================================================
-     CONTEÚDO PRINCIPAL DO SPA
-===================================================== -->
+        <div id="app">
 
-<main class="container-fluid py-4 px-3 px-md-4">
-
-    <div id="app">
-
-        <!-- =================================================
-             APRESENTAÇÃO
-        ================================================== -->
-
-        <section class="hero mb-4">
-
-            <div class="row align-items-center">
-
-                <div class="col-md-8">
-
-                    <span class="badge bg-warning text-dark mb-3">
-                        SISTEMA DE GESTÃO TÉCNICA
-                    </span>
-
-                    <h1 class="fw-bold">
-                        Gestão de Vistorias Técnicas
-                    </h1>
-
-                    <p class="mb-4">
-                        Organize Empresas, Empreendimentos, Imóveis,
-                        Equipes e Registros de Vistorias em um Único Ambiente.
-                    </p>
-
-                    <a href="/servicos"
-                       data-link
-                       class="btn btn-warning fw-bold">
-
-                        <i class="bi bi-plus-circle"></i>
-                        Registrar Nova Vistoria
-
-                    </a>
-
-                    <a href="/relatorio.html"
-                       class="btn btn-outline-light ms-2">
-
-                        <i class="bi bi-file-earmark-text"></i>
-                        Consultar Relatórios
-
-                    </a>
-
-                </div>
-
-                <div class="col-md-4 text-center d-none d-md-block">
-
-                    <i class="bi bi-building-check hero-icon"></i>
-
-                </div>
-
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3">Carregando W3M2Engenharias...</p>
             </div>
 
-        </section>
-
-
-        <!-- =================================================
-             INDICADORES
-        ================================================== -->
-
-        <section class="mb-4">
-
-            <h4 class="fw-bold mb-3">
-
-                <i class="bi bi-speedometer2"></i>
-                Painel de Controle
-
-            </h4>
-
-            <div class="row g-3">
-
-                <!-- EMPRESAS -->
-
-                <div class="col-6 col-lg-3">
-
-                    <div class="card indicador-card h-100">
-
-                        <div class="card-body">
-
-                            <i class="bi bi-buildings indicador-icon"></i>
-
-                            <p class="text-muted mb-1">
-                                Empresas
-                            </p>
-
-                            <h3 id="totalEmpresas">0</h3>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- EMPREENDIMENTOS -->
-
-                <div class="col-6 col-lg-3">
-
-                    <div class="card indicador-card h-100">
-
-                        <div class="card-body">
-
-                            <i class="bi bi-building indicador-icon"></i>
-
-                            <p class="text-muted mb-1">
-                                Empreendimentos
-                            </p>
-
-                            <h3 id="totalEmpreendimentos">0</h3>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- IMÓVEIS -->
-
-                <div class="col-6 col-lg-3">
-
-                    <div class="card indicador-card h-100">
-
-                        <div class="card-body">
-
-                            <i class="bi bi-house-door indicador-icon"></i>
-
-                            <p class="text-muted mb-1">
-                                Imóveis
-                            </p>
-
-                            <h3 id="totalImoveis">0</h3>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- EQUIPES -->
-
-                <div class="col-6 col-lg-3">
-
-                    <div class="card indicador-card h-100">
-
-                        <div class="card-body">
-
-                            <i class="bi bi-people indicador-icon"></i>
-
-                            <p class="text-muted mb-1">
-                                Equipes
-                            </p>
-
-                            <h3 id="totalEquipes">0</h3>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- TÉCNICOS -->
-
-                <div class="col-6 col-lg-3">
-
-                    <div class="card indicador-card h-100">
-
-                        <div class="card-body">
-
-                            <i class="bi bi-person-badge indicador-icon"></i>
-
-                            <p class="text-muted mb-1">
-                                Técnicos
-                            </p>
-
-                            <h3 id="totalTecnicos">0</h3>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- =================================================
-             MÓDULOS DO SISTEMA
-        ================================================== -->
-
-        <section class="mb-4">
-
-            <h4 class="fw-bold mb-3">
-
-                <i class="bi bi-grid"></i>
-                Módulos do Sistema
-
-            </h4>
-
-            <div class="row g-3">
-
-
-                <!-- EMPRESAS -->
-
-                <div class="col-md-6 col-lg-4">
-
-                    <a href="/empresas"
-                       data-link
-                       class="text-decoration-none">
-
-                        <div class="card modulo-card h-100">
-
-                            <div class="card-body">
-
-                                <i class="bi bi-buildings modulo-icon"></i>
-
-                                <h5 class="fw-bold mt-3">
-                                    Empresas
-                                </h5>
-
-                                <p class="text-muted">
-                                    Gerencie as empresas cadastradas.
-                                </p>
-
-                                <span class="text-primary fw-bold">
-                                    Acessar Módulo
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- EMPREENDIMENTOS -->
-
-                <div class="col-md-6 col-lg-4">
-
-                    <a href="/empreendimentos"
-                       data-link
-                       class="text-decoration-none">
-
-                        <div class="card modulo-card h-100">
-
-                            <div class="card-body">
-
-                                <i class="bi bi-building modulo-icon"></i>
-
-                                <h5 class="fw-bold mt-3">
-                                    Empreendimentos
-                                </h5>
-
-                                <p class="text-muted">
-                                    Consulte os empreendimentos cadastrados.
-                                </p>
-
-                                <span class="text-primary fw-bold">
-                                    Acessar Módulo
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- IMÓVEIS -->
-
-                <div class="col-md-6 col-lg-4">
-
-                    <a href="/imoveis"
-                       data-link
-                       class="text-decoration-none">
-
-                        <div class="card modulo-card h-100">
-
-                            <div class="card-body">
-
-                                <i class="bi bi-house-door modulo-icon"></i>
-
-                                <h5 class="fw-bold mt-3">
-                                    Imóveis
-                                </h5>
-
-                                <p class="text-muted">
-                                    Gerencie os imóveis e suas informações.
-                                </p>
-
-                                <span class="text-primary fw-bold">
-                                    Acessar Módulo
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- EQUIPES -->
-
-                <div class="col-md-6 col-lg-4">
-
-                    <a href="/equipes"
-                       data-link
-                       class="text-decoration-none">
-
-                        <div class="card modulo-card h-100">
-
-                            <div class="card-body">
-
-                                <i class="bi bi-people modulo-icon"></i>
-
-                                <h5 class="fw-bold mt-3">
-                                    Equipes Técnicas
-                                </h5>
-
-                                <p class="text-muted">
-                                    Consulte as equipes responsáveis
-                                    pelas vistorias.
-                                </p>
-
-                                <span class="text-primary fw-bold">
-                                    Acessar Módulo
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- SERVIÇOS E VISTORIAS -->
-
-                <div class="col-md-6 col-lg-4">
-
-                    <a href="/servicos"
-                       data-link
-                       class="text-decoration-none">
-
-                        <div class="card modulo-card h-100">
-
-                            <div class="card-body">
-
-                                <i class="bi bi-clipboard-check modulo-icon"></i>
-
-                                <h5 class="fw-bold mt-3">
-                                    Serviços e Vistorias
-                                </h5>
-
-                                <p class="text-muted">
-                                    Registre e acompanhe as vistorias técnicas.
-                                </p>
-
-                                <span class="text-primary fw-bold">
-                                    Acessar Módulo
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-                <!-- TÉCNICOS -->
-
-                <div class="col-md-6 col-lg-4">
-
-                    <a href="/tecnicos"
-                       data-link
-                       class="text-decoration-none">
-
-                        <div class="card modulo-card h-100">
-
-                            <div class="card-body">
-
-                                <i class="bi bi-person-badge modulo-icon"></i>
-
-                                <h5 class="fw-bold mt-3">
-                                    Técnicos Responsáveis
-                                </h5>
-
-                                <p class="text-muted">
-                                    Cadastre e gerencie os profissionais
-                                    responsáveis pelas vistorias.
-                                </p>
-
-                                <span class="text-primary fw-bold">
-                                    Acessar Módulo
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    </a>
-
-                </div>
-
-
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             MENSAGENS DO SISTEMA
-        ================================================== -->
-
-        <div id="mensagemSistema"
-             class="alert alert-info"
-             role="alert"
-             hidden>
         </div>
 
+    </main>
 
-        <!-- =================================================
-             STATUS DO SISTEMA
-        ================================================== -->
+    <!-- RODAPÉ -->
 
-        <section class="card border-0 shadow-sm">
+    <footer class="text-center py-3 mt-4">
 
-            <div class="card-body d-flex align-items-center gap-3">
+        <small>
+            W3M2Engenharias © 2026 |
+            Plataforma de Gestão Técnica e Qualidade
+        </small>
 
-                <i class="bi bi-shield-check fs-2 text-primary"></i>
+    </footer>
 
-                <div>
+    <!-- BOOTSTRAP -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
 
-                    <h6 class="fw-bold mb-1">
-                        W3M2Engenharias
-                    </h6>
-
-                    <p class="text-muted mb-0 small">
-
-                        Plataforma de Gestão Técnica e Qualidade.
-                        Organização e Acompanhamento de Vistorias.
-
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-    </div>
-
-</main>
-
-
-<!-- =====================================================
-     RODAPÉ
-===================================================== -->
-
-<footer class="text-center py-3 mt-4">
-
-    <small>
-
-        W3M2Engenharias © 2026 |
-        Plataforma de Gestão Técnica e Qualidade
-
-    </small>
-
-</footer>
-
-
-<!-- =====================================================
-     BIBLIOTECAS
-===================================================== -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-
-
-<!-- =====================================================
-     JAVASCRIPT PRINCIPAL
-===================================================== -->
-<script src="/js/painel.js"></script>
-<script src="/imoveis/imoveis.js"></script>
-<script src="tecnicos.js"></script>
-<!-- =====================================================
-     SERVICE WORKER / PWA
-===================================================== -->
-
-<script>
-
-if ('serviceWorker' in navigator) {
-
-    window.addEventListener('load', () => {
-
-        navigator.serviceWorker.register('/service-worker.js')
-            .catch(error => {
-
-                console.error(
-                    'Erro no Service Worker:',
-                    error
-                );
-
-            });
-
-    });
-
-}
-
-</script>
+    <!-- APLICAÇÃO SPA -->
+    <script type="module" src="./js/app.js"></script>
 
 </body>
 </html>
