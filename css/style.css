@@ -1,0 +1,281 @@
+
+/* =====================================================
+   W3M2ENGENHARIAS
+   IDENTIDADE VISUAL DO SISTEMA
+===================================================== */
+
+/* VARIÁVEIS */
+
+:root {
+    --azul-principal: #123b70;
+    --azul-secundario: #1d568f;
+    --azul-claro: #eaf2fb;
+    --dourado: #f2b632;
+    --branco: #ffffff;
+    --cinza-fundo: #f4f6f9;
+    --cinza-texto: #667085;
+    --sombra: 0 4px 15px rgba(0, 0, 0, 0.07);
+    --borda: #e5e9f0;
+}
+
+/* CONFIGURAÇÕES GERAIS */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--cinza-fundo);
+    color: #263445;
+    min-height: 100vh;
+    margin: 0;
+}
+
+main {
+    min-height: calc(100vh - 140px);
+}
+
+/* MENU */
+
+.navbar {
+    background-color: var(--azul-principal);
+}
+
+.navbar-brand {
+    font-size: 1.25rem;
+    letter-spacing: 0.3px;
+}
+
+.navbar-brand i {
+    color: var(--dourado);
+    margin-right: 5px;
+}
+
+.navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    padding: 10px 13px;
+    transition: 0.2s;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: var(--dourado);
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(
+        120deg,
+        var(--azul-principal),
+        var(--azul-secundario)
+    );
+
+    color: var(--branco);
+    padding: 40px;
+    border-radius: 14px;
+    box-shadow: var(--sombra);
+}
+
+.hero h1 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 650px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.hero-icon {
+    font-size: 7rem;
+    color: var(--dourado);
+}
+
+/* BOTÕES */
+
+.btn-warning {
+    background-color: var(--dourado);
+    border-color: var(--dourado);
+    color: #263445;
+}
+
+.btn-warning:hover {
+    background-color: #dda323;
+    border-color: #dda323;
+    color: #263445;
+}
+
+.btn-primary {
+    background-color: var(--azul-principal);
+    border-color: var(--azul-principal);
+}
+
+.btn-primary:hover {
+    background-color: var(--azul-secundario);
+    border-color: var(--azul-secundario);
+}
+
+/* CARTÕES */
+
+.card {
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    box-shadow: var(--sombra);
+}
+
+.indicador-card {
+    transition: transform 0.2s;
+}
+
+.indicador-card:hover {
+    transform: translateY(-4px);
+}
+
+.indicador-icon {
+    font-size: 2rem;
+    color: var(--azul-secundario);
+    margin-bottom: 12px;
+}
+
+.indicador-card h3 {
+    color: var(--azul-principal);
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+/* MÓDULOS */
+
+.modulo-card {
+    color: #263445;
+    transition: all 0.25s ease;
+}
+
+.modulo-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--azul-secundario);
+    box-shadow: 0 8px 20px rgba(18, 59, 112, 0.13);
+}
+
+.modulo-icon {
+    font-size: 2.5rem;
+    color: var(--azul-principal);
+}
+
+.modulo-card p {
+    min-height: 45px;
+}
+
+/* TÍTULOS */
+
+h1, h2, h3, h4, h5 {
+    color: inherit;
+}
+
+section h4 {
+    color: var(--azul-principal);
+}
+
+/* FORMULÁRIOS */
+
+.form-label {
+    font-weight: 600;
+    color: #344054;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    padding: 10px 12px;
+    border-color: #d0d5dd;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--azul-secundario);
+    box-shadow: 0 0 0 0.2rem rgba(29, 86, 143, 0.15);
+}
+
+/* TABELAS */
+
+.table {
+    vertical-align: middle;
+}
+
+.table thead {
+    background-color: var(--azul-principal);
+    color: var(--branco);
+}
+
+.table thead th {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ALERTAS */
+
+.alert {
+    border-radius: 10px;
+}
+
+/* ÁREA DE CONTEÚDO SPA */
+
+#app {
+    width: 100%;
+}
+
+#app .card-body {
+    padding: 20px;
+}
+
+/* RODAPÉ */
+
+footer {
+    background-color: var(--branco);
+    border-top: 1px solid var(--borda);
+    color: var(--cinza-texto);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+
+    .hero {
+        padding: 25px 20px;
+    }
+
+    .hero h1 {
+        font-size: 1.6rem;
+    }
+
+    .hero-icon {
+        font-size: 4rem;
+    }
+
+    .navbar-brand {
+        font-size: 1.05rem;
+    }
+
+    .indicador-card .card-body {
+        padding: 15px;
+    }
+
+    .modulo-card p {
+        min-height: auto;
+    }
+
+}
+
+/* ACESSIBILIDADE */
+
+a {
+    transition: color 0.2s ease;
+}
+
+button {
+    transition: all 0.2s ease;
+}
