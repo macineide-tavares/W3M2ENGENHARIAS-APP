@@ -1,0 +1,206 @@
+{
+  "empresas": [
+    {
+      "id": "1",
+      "nome": "Construtora Modelo",
+      "cnpj": "",
+      "telefone": "",
+      "email": "",
+      "endereco": "",
+      "cidade": "",
+      "estado": "",
+      "status": "Ativa"
+    }
+  ],
+  "empreendimentos": [
+    {
+      "id": "1",
+      "nome": "Residencial Jardim",
+      "id_empresa": "1",
+      "tipo": "Residencial",
+      "endereco": "",
+      "numero": "",
+      "bairro": "",
+      "cidade": "",
+      "estado": "",
+      "cep": "",
+      "descricao": "",
+      "planta_predio": "",
+      "status": "Em construção"
+    }
+  ],
+  "blocos": [
+    {
+      "id": "1",
+      "id_empreendimento": "1",
+      "nome": "Bloco A",
+      "quantidade_andares": 0,
+      "apartamentos_por_andar": 0,
+      "observacoes": ""
+    },
+    {
+      "id": "2",
+      "id_empreendimento": "1",
+      "nome": "Bloco B",
+      "quantidade_andares": 0,
+      "apartamentos_por_andar": 0,
+      "observacoes": ""
+    }
+  ],
+  "imoveis": [
+    {
+      "id": "1",
+      "identificacao": "Bloco A - Unidade 101",
+      "id_empresa": "1",
+      "id_empreendimento": "1",
+      "id_bloco": "1",
+      "tipo": "Apartamento",
+      "numero_unidade": "101",
+      "andar": "1",
+      "area_privativa": 0,
+      "area_total": 0,
+      "proprietario": "",
+      "endereco": "",
+      "planta_unidade": "",
+      "status": "Disponível",
+      "observacoes": ""
+    },
+    {
+      "id": "2",
+      "identificacao": "Bloco A - Unidade 102",
+      "id_empresa": "1",
+      "id_empreendimento": "1",
+      "id_bloco": "1",
+      "tipo": "Apartamento",
+      "numero_unidade": "102",
+      "andar": "1",
+      "area_privativa": 0,
+      "area_total": 0,
+      "proprietario": "",
+      "endereco": "",
+      "planta_unidade": "",
+      "status": "Disponível",
+      "observacoes": ""
+    },
+    {
+      "id": "3",
+      "identificacao": "Bloco B - Unidade 201",
+      "id_empresa": "1",
+      "id_empreendimento": "1",
+      "id_bloco": "2",
+      "tipo": "Apartamento",
+      "numero_unidade": "201",
+      "andar": "2",
+      "area_privativa": 0,
+      "area_total": 0,
+      "proprietario": "",
+      "endereco": "",
+      "planta_unidade": "",
+      "status": "Disponível",
+      "observacoes": ""
+    }
+  ],
+  "equipes": [
+    {
+      "id": "1",
+      "nome": "Equipe Eletrica",
+      "id_responsavel": ""
+    },
+    {
+      "id": "2",
+      "nome": "Equipe Hidraulica",
+      "id_responsavel": ""
+    },
+    {
+      "id": "3",
+      "nome": "Equipe Acabamento",
+      "id_responsavel": ""
+    }
+  ],
+  "tecnicos": [
+    {
+      "nome": "Wincent",
+      "cpf": "11111111111111",
+      "especialidade": "Construção Civil",
+      "telefone": "48999999999999",
+      "email": "aluno@ifsc.com",
+      "status": "Ativo",
+      "id": "04n5BFKJI4Q"
+    }
+  ],
+  "servicos": [
+    {
+      "id_imovel": "1",
+      "id_equipe": "2",
+      "data": "2026-11-06",
+      "status": "Pendente",
+      "descricao": "correção da elétrica",
+      "id": "Lo8FBLFebVU",
+      "id_tecnico": "",
+      "tipo_servico": "Manutenção",
+      "observacoes": ""
+    },
+    {
+      "id_imovel": "2",
+      "id_equipe": "3",
+      "data": "2026-11-13",
+      "status": "Pendente",
+      "descricao": "Revisão",
+      "id": "EhL8KHUa2Js",
+      "id_tecnico": "",
+      "tipo_servico": "Manutenção",
+      "observacoes": ""
+    },
+    {
+      "id_imovel": "3",
+      "id_equipe": "1",
+      "data": "2026-11-17",
+      "status": "Em andamento",
+      "descricao": "Termino de distribuição de fiação nas dependências do quarto",
+      "id": "0Nac7gr_I0o",
+      "id_tecnico": "",
+      "tipo_servico": "Manutenção",
+      "observacoes": ""
+    },
+    {
+      "id_imovel": "1",
+      "id_empreendimento": "1",
+      "id_equipe": "1",
+      "id_tecnico": "",
+      "data": "2026-11-20",
+      "tipo_servico": "Vistoria hidráulica",
+      "descricao": "cano com vasamento",
+      "observacoes": "urgência técnica",
+      "status": "Pendente",
+      "id": "kBIBmXZHTYU"
+    },
+    {
+      "id_imovel": "1",
+      "id_equipe": "3",
+      "id_tecnico": "Od7JI3E953A",
+      "data": "2026-11-24",
+      "status": "Em andamento",
+      "descricao": "acompanhamento ate a entrega",
+      "tipo_servico": "Inspeção",
+      "observacoes": "equipes realizando procedimento do processo",
+      "id": "pxRcSx4dE2k"
+    },
+    {
+      "id_imovel": "1",
+      "id_equipe": "1",
+      "data": "2026-12-06",
+      "status": "Concluída",
+      "descricao": "Inspeção realizada no bloco A",
+      "id_tecnico": "",
+      "tipo_servico": "Inspeção",
+      "observacoes": "Inspeção realizada segundo queixa de vazamento solucionada área cozinha",
+      "id": "ZUL97xT3Soc"
+    }
+  ],
+  "plantas": [],
+  "anexos": [],
+  "checklists": [],
+  "inspecoes": [],
+  "relatorios": [],
+  "$schema": "./node_modules/json-server/schema.json"
+}
