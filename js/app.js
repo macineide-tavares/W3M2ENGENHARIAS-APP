@@ -1,3 +1,4 @@
+
 /* =====================================================
    W3M2ENGENHARIAS
    APLICAÇÃO PRINCIPAL
@@ -14,6 +15,8 @@ async function iniciarAplicacao() {
 
     console.log('W3M2Engenharias iniciado!');
 
+    const app = document.getElementById('app');
+
     try {
 
         await carregarRota();
@@ -24,9 +27,8 @@ async function iniciarAplicacao() {
 
         console.error('Erro ao iniciar aplicação:', erro);
 
-        const app = document.getElementById('app');
-
         if (app) {
+
             app.innerHTML = `
                 <div class="alert alert-danger">
                     <h4>
@@ -38,12 +40,14 @@ async function iniciarAplicacao() {
                         Não foi possível carregar o módulo solicitado.
                     </p>
 
-                    <button class="btn btn-primary"
+                    <button
+                        class="btn btn-primary"
                         onclick="location.reload()">
                         Tentar novamente
                     </button>
                 </div>
             `;
+
         }
 
     }
@@ -58,7 +62,7 @@ async function registrarServiceWorker() {
 
     if (!('serviceWorker' in navigator)) {
 
-        console.warn('Este navegador não suporta Service Worker.');
+        console.warn('Service Worker não suportado.');
 
         return;
 
@@ -100,7 +104,7 @@ async function registrarServiceWorker() {
 }
 
 // =====================================================
-// EVENTO DE INICIALIZAÇÃO
+// INICIALIZAÇÃO
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
