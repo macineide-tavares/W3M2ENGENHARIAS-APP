@@ -1,10 +1,13 @@
+
 /* =====================================================
    W3M2ENGENHARIAS
    MÓDULO DE EMPRESAS
+   CADASTRO + CONSULTA + EDIÇÃO + EXCLUSÃO
 ===================================================== */
 
 import { API } from './api.js';
 
+let empresasCache = [];
 
 // =====================================================
 // RENDERIZAR TELA
@@ -32,6 +35,7 @@ export async function renderizarEmpresas() {
 
         </div>
 
+        <div id="mensagemEmpresa" class="alert" hidden></div>
 
         <!-- FORMULÁRIO -->
 
@@ -39,189 +43,95 @@ export async function renderizarEmpresas() {
 
             <div class="card-header bg-white fw-bold">
                 <i class="bi bi-plus-circle text-primary"></i>
-                Cadastrar Empresa
+                <span id="tituloFormulario">Cadastrar Empresa</span>
             </div>
 
             <div class="card-body">
 
                 <form id="formEmpresa">
 
+                    <input type="hidden" id="idEmpresa">
+
                     <div class="row g-3">
 
                         <div class="col-md-6">
-
-                            <label class="form-label">
-                                Nome da Empresa *
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="nomeEmpresa"
-                                required
-                                maxlength="120"
-                                placeholder="Nome da empresa">
-
+                            <label class="form-label">Nome da Empresa *</label>
+                            <input type="text" class="form-control"
+                                id="nomeEmpresa" required maxlength="120">
                         </div>
 
-
                         <div class="col-md-6">
-
-                            <label class="form-label">
-                                CNPJ
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="cnpjEmpresa"
-                                maxlength="18"
+                            <label class="form-label">CNPJ</label>
+                            <input type="text" class="form-control"
+                                id="cnpjEmpresa" maxlength="18"
                                 placeholder="00.000.000/0000-00">
-
                         </div>
-
 
                         <div class="col-md-6">
-
-                            <label class="form-label">
-                                E-mail
-                            </label>
-
-                            <input
-                                type="email"
-                                class="form-control"
-                                id="emailEmpresa"
-                                maxlength="120"
-                                placeholder="empresa@email.com">
-
+                            <label class="form-label">E-mail</label>
+                            <input type="email" class="form-control"
+                                id="emailEmpresa" maxlength="120">
                         </div>
-
 
                         <div class="col-md-6">
-
-                            <label class="form-label">
-                                Telefone
-                            </label>
-
-                            <input
-                                type="tel"
-                                class="form-control"
-                                id="telefoneEmpresa"
-                                maxlength="15"
-                                placeholder="(00) 00000-0000">
-
+                            <label class="form-label">Telefone</label>
+                            <input type="tel" class="form-control"
+                                id="telefoneEmpresa" maxlength="15">
                         </div>
-
 
                         <div class="col-md-6">
-
-                            <label class="form-label">
-                                Endereço
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="enderecoEmpresa"
-                                maxlength="200"
-                                placeholder="Rua, número e complemento">
-
+                            <label class="form-label">Endereço</label>
+                            <input type="text" class="form-control"
+                                id="enderecoEmpresa" maxlength="200">
                         </div>
-
 
                         <div class="col-md-4">
-
-                            <label class="form-label">
-                                Cidade
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="cidadeEmpresa"
-                                maxlength="100"
-                                placeholder="Cidade">
-
+                            <label class="form-label">Cidade</label>
+                            <input type="text" class="form-control"
+                                id="cidadeEmpresa" maxlength="100">
                         </div>
-
 
                         <div class="col-md-2">
+                            <label class="form-label">Estado</label>
 
-                            <label class="form-label">
-                                Estado (UF)
-                            </label>
-
-                            <select
-                                class="form-select"
-                                id="estadoEmpresa">
-
+                            <select class="form-select" id="estadoEmpresa">
                                 <option value="">UF</option>
-                                <option value="AC">AC</option>
-                                <option value="AL">AL</option>
-                                <option value="AP">AP</option>
-                                <option value="AM">AM</option>
-                                <option value="BA">BA</option>
-                                <option value="CE">CE</option>
-                                <option value="DF">DF</option>
-                                <option value="ES">ES</option>
-                                <option value="GO">GO</option>
-                                <option value="MA">MA</option>
-                                <option value="MT">MT</option>
-                                <option value="MS">MS</option>
-                                <option value="MG">MG</option>
-                                <option value="PA">PA</option>
-                                <option value="PB">PB</option>
-                                <option value="PR">PR</option>
-                                <option value="PE">PE</option>
-                                <option value="PI">PI</option>
-                                <option value="RJ">RJ</option>
-                                <option value="RN">RN</option>
-                                <option value="RS">RS</option>
-                                <option value="RO">RO</option>
-                                <option value="RR">RR</option>
-                                <option value="SC">SC</option>
-                                <option value="SP">SP</option>
-                                <option value="SE">SE</option>
-                                <option value="TO">TO</option>
-
+                                ${[
+                                    'AC','AL','AP','AM','BA','CE','DF',
+                                    'ES','GO','MA','MT','MS','MG','PA',
+                                    'PB','PR','PE','PI','RJ','RN','RS',
+                                    'RO','RR','SC','SP','SE','TO'
+                                ].map(uf => `
+                                    <option value="${uf}">${uf}</option>
+                                `).join('')}
                             </select>
-
                         </div>
-
 
                         <div class="col-md-4">
+                            <label class="form-label">Status</label>
 
-                            <label class="form-label">
-                                Status
-                            </label>
-
-                            <select
-                                class="form-select"
-                                id="statusEmpresa">
-
+                            <select class="form-select" id="statusEmpresa">
                                 <option value="Ativa">Ativa</option>
                                 <option value="Inativa">Inativa</option>
-
                             </select>
-
                         </div>
-
 
                         <div class="col-12">
 
-                            <button
-                                type="submit"
-                                class="btn btn-primary">
+                            <button type="submit"
+                                class="btn btn-primary"
+                                id="btnSalvarEmpresa">
 
                                 <i class="bi bi-save"></i>
                                 Salvar Empresa
 
                             </button>
 
-                            <button
-                                type="reset"
-                                class="btn btn-outline-secondary ms-2">
+                            <button type="button"
+                                class="btn btn-outline-secondary"
+                                id="btnLimparEmpresa">
 
+                                <i class="bi bi-eraser"></i>
                                 Limpar
 
                             </button>
@@ -236,31 +146,50 @@ export async function renderizarEmpresas() {
 
         </div>
 
-
-        <!-- MENSAGEM -->
-
-        <div id="mensagemEmpresa"
-             class="alert"
-             hidden>
-        </div>
-
-
         <!-- LISTAGEM -->
 
         <div class="card">
 
             <div class="card-header bg-white fw-bold">
-
                 <i class="bi bi-list-ul text-primary"></i>
                 Empresas Cadastradas
-
             </div>
 
             <div class="card-body">
 
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+                        <input type="search"
+                            id="pesquisaEmpresa"
+                            class="form-control"
+                            placeholder="Pesquisar empresa, CNPJ ou cidade...">
+                    </div>
+
+                    <div class="col-md-3">
+                        <select id="filtroStatusEmpresa"
+                            class="form-select">
+                            <option value="">Todos os status</option>
+                            <option value="Ativa">Ativas</option>
+                            <option value="Inativa">Inativas</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-primary w-100"
+                            id="btnAtualizarEmpresas">
+
+                            <i class="bi bi-arrow-clockwise"></i>
+                            Atualizar
+
+                        </button>
+                    </div>
+
+                </div>
+
                 <div class="table-responsive">
 
-                    <table class="table table-hover">
+                    <table class="table table-hover align-middle">
 
                         <thead>
                             <tr>
@@ -277,9 +206,8 @@ export async function renderizarEmpresas() {
                         <tbody id="listaEmpresas">
 
                             <tr>
-                                <td colspan="7"
-                                    class="text-center">
-                                    Carregando...
+                                <td colspan="7" class="text-center">
+                                    Carregando empresas...
                                 </td>
                             </tr>
 
@@ -295,20 +223,26 @@ export async function renderizarEmpresas() {
 
     `;
 
-
     document.getElementById('formEmpresa')
-        .addEventListener('submit', cadastrarEmpresa);
+        .addEventListener('submit', salvarEmpresa);
 
+    document.getElementById('btnLimparEmpresa')
+        .addEventListener('click', limparFormulario);
 
-    // Máscaras dos campos
+    document.getElementById('btnAtualizarEmpresas')
+        .addEventListener('click', listarEmpresas);
+
+    document.getElementById('pesquisaEmpresa')
+        .addEventListener('input', filtrarEmpresas);
+
+    document.getElementById('filtroStatusEmpresa')
+        .addEventListener('change', filtrarEmpresas);
 
     configurarMascaras();
-
 
     await listarEmpresas();
 
 }
-
 
 // =====================================================
 // MÁSCARAS DE CNPJ E TELEFONE
@@ -317,57 +251,131 @@ export async function renderizarEmpresas() {
 function configurarMascaras() {
 
     const cnpj = document.getElementById('cnpjEmpresa');
-
     const telefone = document.getElementById('telefoneEmpresa');
-
 
     cnpj.addEventListener('input', () => {
 
-        let valor = cnpj.value.replace(/\D/g, '').slice(0, 14);
+        let v = cnpj.value.replace(/\D/g, '').slice(0, 14);
 
-        valor = valor.replace(/^(\d{2})(\d)/, '$1.$2');
+        v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+        v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+        v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+        v = v.replace(/(\d{4})(\d)/, '$1-$2');
 
-        valor = valor.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
-
-        valor = valor.replace(/\.(\d{3})(\d)/, '.$1/$2');
-
-        valor = valor.replace(/(\d{4})(\d)/, '$1-$2');
-
-        cnpj.value = valor;
+        cnpj.value = v;
 
     });
 
-
     telefone.addEventListener('input', () => {
 
-        let valor = telefone.value.replace(/\D/g, '').slice(0, 11);
+        let v = telefone.value.replace(/\D/g, '').slice(0, 11);
 
-        if (valor.length > 10) {
+        if (v.length > 10) {
 
-            valor = valor.replace(
-                /^(\d{2})(\d{5})(\d{4}).*/,
+            v = v.replace(
+                /^(\d{2})(\d{5})(\d{4})$/,
                 '($1) $2-$3'
             );
 
-        } else if (valor.length > 6) {
+        } else if (v.length > 6) {
 
-            valor = valor.replace(
-                /^(\d{2})(\d{4})(\d{0,4}).*/,
+            v = v.replace(
+                /^(\d{2})(\d{4})(\d{0,4})$/,
                 '($1) $2-$3'
             );
 
-        } else if (valor.length > 2) {
+        } else if (v.length > 2) {
 
-            valor = valor.replace(
+            v = v.replace(
                 /^(\d{2})(\d+)/,
                 '($1) $2'
             );
 
         }
 
-        telefone.value = valor;
+        telefone.value = v;
 
     });
+
+}
+
+// =====================================================
+// SALVAR / CADASTRAR / EDITAR
+// =====================================================
+
+async function salvarEmpresa(evento) {
+
+    evento.preventDefault();
+
+    const id = document.getElementById('idEmpresa').value;
+
+    const dados = {
+
+        nome: document.getElementById('nomeEmpresa').value.trim(),
+        cnpj: document.getElementById('cnpjEmpresa').value.trim(),
+        email: document.getElementById('emailEmpresa').value.trim(),
+        telefone: document.getElementById('telefoneEmpresa').value.trim(),
+        endereco: document.getElementById('enderecoEmpresa').value.trim(),
+        cidade: document.getElementById('cidadeEmpresa').value.trim(),
+        estado: document.getElementById('estadoEmpresa').value,
+        status: document.getElementById('statusEmpresa').value
+
+    };
+
+    if (!dados.nome) {
+
+        mostrarMensagem('Informe o nome da empresa.', 'warning');
+
+        return;
+
+    }
+
+    const botao = document.getElementById('btnSalvarEmpresa');
+
+    botao.disabled = true;
+
+    try {
+
+        if (id) {
+
+            await API.atualizarEmpresa(id, dados);
+
+            mostrarMensagem(
+                'Empresa atualizada com sucesso!',
+                'success'
+            );
+
+        } else {
+
+            dados.dataCadastro = new Date().toISOString();
+
+            await API.cadastrarEmpresa(dados);
+
+            mostrarMensagem(
+                'Empresa cadastrada com sucesso!',
+                'success'
+            );
+
+        }
+
+        limparFormulario();
+
+        await listarEmpresas();
+
+    } catch (erro) {
+
+        console.error('Erro ao salvar empresa:', erro);
+
+        mostrarMensagem(
+            erro.message || 'Erro ao salvar empresa.',
+            'danger'
+        );
+
+    } finally {
+
+        botao.disabled = false;
+
+    }
 
 }
 
@@ -383,36 +391,21 @@ async function cadastrarEmpresa(evento) {
     const formulario = document.getElementById('formEmpresa');
 
     const dados = {
-
         nome: document.getElementById('nomeEmpresa').value.trim(),
-
         cnpj: document.getElementById('cnpjEmpresa').value.trim(),
-
         email: document.getElementById('emailEmpresa').value.trim(),
-
         telefone: document.getElementById('telefoneEmpresa').value.trim(),
-
         endereco: document.getElementById('enderecoEmpresa').value.trim(),
-
         cidade: document.getElementById('cidadeEmpresa').value.trim(),
-
         estado: document.getElementById('estadoEmpresa').value,
-
         status: document.getElementById('statusEmpresa').value,
-
         dataCadastro: new Date().toISOString()
-
     };
 
-
     if (!dados.nome) {
-
         mostrarMensagem('Informe o nome da empresa.', 'warning');
-
         return;
-
     }
-
 
     try {
 
@@ -454,31 +447,21 @@ async function listarEmpresas() {
         const empresas = await API.listarEmpresas();
 
         if (!Array.isArray(empresas)) {
-
             throw new Error('Resposta inválida da API.');
-
         }
-
 
         if (empresas.length === 0) {
 
             tabela.innerHTML = `
-
                 <tr>
-                    <td colspan="7"
-                        class="text-center text-muted">
-
+                    <td colspan="7" class="text-center text-muted">
                         Nenhuma empresa cadastrada.
-
                     </td>
                 </tr>
-
             `;
 
             return;
-
         }
-
 
         tabela.innerHTML = empresas.map(empresa => `
 
@@ -511,7 +494,6 @@ async function listarEmpresas() {
                 </td>
 
                 <td>
-
                     <button
                         class="btn btn-sm btn-danger"
                         data-excluir="${escaparHTML(empresa.id)}"
@@ -520,21 +502,17 @@ async function listarEmpresas() {
                         <i class="bi bi-trash"></i>
 
                     </button>
-
                 </td>
 
             </tr>
 
         `).join('');
 
-
         tabela.querySelectorAll('[data-excluir]')
             .forEach(botao => {
 
                 botao.addEventListener('click', () => {
-
                     excluirEmpresa(botao.dataset.excluir);
-
                 });
 
             });
@@ -544,17 +522,12 @@ async function listarEmpresas() {
         console.error('Erro ao listar empresas:', erro);
 
         tabela.innerHTML = `
-
             <tr>
-                <td colspan="7"
-                    class="text-center text-danger">
-
+                <td colspan="7" class="text-center text-danger">
                     Erro ao carregar empresas.
-                    Verifique se o JSON Server está funcionando.
-
+                    Verifique a API.
                 </td>
             </tr>
-
         `;
 
     }
@@ -569,9 +542,7 @@ async function listarEmpresas() {
 async function excluirEmpresa(id) {
 
     if (!confirm('Deseja realmente excluir esta empresa?')) {
-
         return;
-
     }
 
     try {
@@ -600,12 +571,14 @@ async function excluirEmpresa(id) {
 
 
 // =====================================================
-// MENSAGENS
+// MENSAGENS DO SISTEMA
 // =====================================================
 
 function mostrarMensagem(texto, tipo) {
 
     const mensagem = document.getElementById('mensagemEmpresa');
+
+    if (!mensagem) return;
 
     mensagem.className = `alert alert-${tipo}`;
 
@@ -633,3 +606,4 @@ function escaparHTML(valor) {
     })[caractere]);
 
 }
+
