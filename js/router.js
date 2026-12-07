@@ -1,7 +1,13 @@
+
 /* =====================================================
    W3M2ENGENHARIAS
-   ROTEADOR SPA - GITHUB PAGES
+   ROTEADOR SPA
+   GITHUB PAGES + HASH ROUTER
 ===================================================== */
+
+// =====================================================
+// IMPORTAR MÓDULOS
+// =====================================================
 
 import { renderizarPainel } from './painel.js';
 import { renderizarEmpresas } from './empresas.js';
@@ -9,116 +15,212 @@ import { renderizarEmpreendimentos } from './empreendimentos.js';
 import { renderizarServicos } from './servicos.js';
 import { renderizarRelatorios } from './relatorio.js';
 
-// Caminho-base do projeto no GitHub Pages
-const BASE_URL = new URL('../', import.meta.url).pathname;
+// =====================================================
+// ROTAS DISPONÍVEIS
+// =====================================================
 
-// Rotas da aplicação
 const rotas = {
+
     '/': renderizarPainel,
+
     '/painel': renderizarPainel,
+
     '/empresas': renderizarEmpresas,
+
     '/empreendimentos': renderizarEmpreendimentos,
+
     '/servicos': renderizarServicos,
+
     '/relatorio': renderizarRelatorios
+
 };
 
-// Normaliza o endereço da rota
+// =====================================================
+// NORMALIZAR ROTA
+// =====================================================
+
 function normalizarRota(caminho) {
+
     if (!caminho) return '/';
 
-    caminho = caminho.split('?')[0].replace(/\/+$/, '');
+    caminho = caminho.split('?')[0];
 
-    if (BASE_URL !== '/' && caminho.startsWith(BASE_URL)) {
-        caminho = caminho.slice(BASE_URL.length - 1);
-    }
+    caminho = caminho.replace(/\/+$/, '');
 
     if (!caminho.startsWith('/')) {
+
         caminho = '/' + caminho;
+
     }
 
     return caminho || '/';
+
 }
 
-// Obtém a rota atual
+// =====================================================
+// OBTER ROTA ATUAL
+// =====================================================
+
 function obterRotaAtual() {
+
     const hash = window.location.hash;
 
-    if (hash.startsWith('#/')) {
-        return normalizarRota(hash.slice(1));
+    if (!hash || !hash.startsWith('#/')) {
+
+        return '/';
+
     }
 
-    return '/';
+    return normalizarRota(hash.substring(1));
+
 }
 
-// Carrega a tela solicitada
+// =====================================================
+// CARREGAR ROTA
+// =====================================================
+
 export async function carregarRota() {
-    const caminho = obterRotaAtual();
-    const renderizar = rotas[caminho] || renderizarPainel;
 
     const app = document.getElementById('app');
 
     if (!app) {
-        console.error('Elemento #app não encontrado no index.html');
+
+        console.error('Elemento #app não encontrado.');
+
         return;
+
     }
 
-    try {
-        await renderizar();
-        window.scrollTo(0, 0);
-    } catch (erro) {
-        console.error('Erro ao carregar rota:', caminho, erro);
+    const caminho = obterRotaAtual();
+
+    const renderizar = rotas[caminho];
+
+    if (!renderizar) {
 
         app.innerHTML = `
             <div class="container py-5">
-                <div class="alert alert-danger">
-                    <h4>Erro ao carregar a página</h4>
-                    <p>Não foi possível abrir o módulo solicitado.</p>
-                    <button class="btn btn-primary"
-                        onclick="location.hash='#/'">
+
+                <div class="alert alert-warning">
+
+                    <h4>
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Página não encontrada
+                    </h4>
+
+                    <p>
+                        O módulo solicitado ainda não está disponível.
+                    </p>
+
+                    <a href="#/" class="btn btn-primary">
                         Voltar ao painel
-                    </button>
+                    </a>
+
                 </div>
+
             </div>
         `;
+
+        return;
+
     }
+
+    try {
+
+        app.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3">Carregando módulo...</p>
+            </div>
+        `;
+
+        await renderizar();
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+    } catch (erro) {
+
+        console.error(
+            'Erro ao carregar rota:',
+            caminho,
+            erro
+        );
+
+        app.innerHTML = `
+            <div class="alert alert-danger">
+
+                <h4>
+                    <i class="bi bi-exclamation-circle"></i>
+                    Erro ao carregar módulo
+                </h4>
+
+                <p>
+                    Verifique o arquivo JavaScript correspondente.
+                </p>
+
+                <a href="#/" class="btn btn-primary">
+                    Voltar ao painel
+                </a>
+
+            </div>
+        `;
+
+    }
+
 }
 
-// Navegação SPA
+// =====================================================
+// NAVEGAÇÃO SPA
+// =====================================================
+
 document.addEventListener('click', evento => {
+
     const link = evento.target.closest('a[data-link]');
 
     if (!link) return;
 
-    if (link.target === '_blank' || link.hasAttribute('download')) {
+    if (
+        link.target === '_blank' ||
+        link.hasAttribute('download')
+    ) {
         return;
     }
 
-    const destino = new URL(link.href, window.location.href);
+    const destino = new URL(
+        link.href,
+        window.location.href
+    );
 
-    if (destino.origin !== window.location.origin) return;
+    if (destino.origin !== window.location.origin) {
+
+        return;
+
+    }
+
+    if (!destino.hash.startsWith('#/')) {
+
+        return;
+
+    }
 
     evento.preventDefault();
 
-    let rota = link.dataset.route;
+    if (destino.hash === window.location.hash) {
 
-    if (!rota && destino.hash.startsWith('#/')) {
-        rota = destino.hash.slice(1);
+        return;
+
     }
 
-    if (!rota) {
-        rota = destino.pathname;
+    window.location.hash = destino.hash;
 
-        if (BASE_URL !== '/' && rota.startsWith(BASE_URL)) {
-            rota = rota.slice(BASE_URL.length - 1);
-        }
-    }
-
-    rota = normalizarRota(rota);
-
-    if (rota === obterRotaAtual()) return;
-
-    window.location.hash = '#' + rota;
 });
 
-// Atualização da rota
+// =====================================================
+// BOTÕES VOLTAR E AVANÇAR
+// =====================================================
+
 window.addEventListener('hashchange', carregarRota);
+
+window.addEventListener('popstate', carregarRota);
