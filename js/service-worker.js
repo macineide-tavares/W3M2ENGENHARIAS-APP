@@ -1,22 +1,23 @@
 /* =====================================================
    W3M2ENGENHARIAS
    SERVICE WORKER - PWA
+   COMPATÍVEL COM GITHUB PAGES
 ===================================================== */
 
-const CACHE_NAME = 'w3m2engenharias-v1';
+const CACHE_NAME = 'w3m2engenharias-v2';
 
+// Identifica automaticamente a pasta do projeto
+const BASE_URL = new URL('./', self.location.href);
 
-// =====================================================
-// ARQUIVOS ESSENCIAIS
-// =====================================================
-
+// Arquivos essenciais
 const ARQUIVOS_CACHE = [
-    '/',
-    '/index.html',
-    '/manifest.webmanifest',
-    '/css/style.css'
+    './',
+    './index.html',
+    './manifest.json',
+    './css/style.css',
+    './js/app.js',
+    './js/router.js'
 ];
-
 
 // =====================================================
 // INSTALAÇÃO
@@ -28,14 +29,33 @@ self.addEventListener('install', event => {
 
         caches.open(CACHE_NAME)
 
-            .then(cache => cache.addAll(ARQUIVOS_CACHE))
+            .then(async cache => {
+
+                const resultados = await Promise.allSettled(
+                    ARQUIVOS_CACHE.map(arquivo => {
+                        const url = new URL(arquivo, BASE_URL);
+                        return cache.add(url);
+                    })
+                );
+
+                resultados.forEach((resultado, indice) => {
+
+                    if (resultado.status === 'rejected') {
+                        console.warn(
+                            'Não foi possível armazenar:',
+                            ARQUIVOS_CACHE[indice]
+                        );
+                    }
+
+                });
+
+            })
 
             .then(() => self.skipWaiting())
 
     );
 
 });
-
 
 // =====================================================
 // ATIVAÇÃO
@@ -70,7 +90,6 @@ self.addEventListener('activate', event => {
 
 });
 
-
 // =====================================================
 // INTERCEPTAR REQUISIÇÕES
 // =====================================================
@@ -79,50 +98,40 @@ self.addEventListener('fetch', event => {
 
     const requisicao = event.request;
 
-    // Somente requisições GET
-
     if (requisicao.method !== 'GET') return;
 
     const url = new URL(requisicao.url);
 
-    // Não armazenar APIs ou serviços externos
-
+    // Não interceptar bibliotecas e serviços externos
     if (url.origin !== self.location.origin) return;
 
-    // Navegação: servidor primeiro, cache como alternativa
+    // Não interceptar caminhos fora da pasta do projeto
+    if (!url.pathname.startsWith(BASE_URL.pathname)) return;
 
+    // Navegação: rede primeiro, cache como alternativa
     if (requisicao.mode === 'navigate') {
 
         event.respondWith(
 
             fetch(requisicao)
 
-                .then(resposta => {
-
-                    if (resposta.ok) {
-
-                        const copia = resposta.clone();
-
-                        caches.open(CACHE_NAME)
-                            .then(cache => cache.put('/', copia));
-
-                    }
-
-                    return resposta;
-
-                })
+                .then(resposta => resposta)
 
                 .catch(async () => {
 
-                    return await caches.match('/')
-                        || new Response(
-                            'Aplicativo indisponível offline.',
-                            {
-                                headers: {
-                                    'Content-Type': 'text/plain; charset=utf-8'
-                                }
+                    const cache = await caches.open(CACHE_NAME);
+
+                    return await cache.match(
+                        new URL('./index.html', BASE_URL)
+                    ) || new Response(
+                        'W3M2Engenharias indisponível offline.',
+                        {
+                            status: 503,
+                            headers: {
+                                'Content-Type': 'text/plain; charset=utf-8'
                             }
-                        );
+                        }
+                    );
 
                 })
 
@@ -132,9 +141,7 @@ self.addEventListener('fetch', event => {
 
     }
 
-
-    // Demais arquivos: cache primeiro
-
+    // Arquivos estáticos: cache primeiro
     event.respondWith(
 
         caches.match(requisicao)
