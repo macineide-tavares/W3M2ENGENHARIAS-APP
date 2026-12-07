@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Técnicos | W3M2Engenharias</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .tecnicos-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .tecnicos-card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.07);
+            margin-bottom: 25px;
+        }
+
+        .tecnicos-card h2 {
+            margin-top: 0;
+            color: #183b63;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .campo label {
+            font-weight: 600;
+        }
+
+        .campo input,
+        .campo select {
+            padding: 12px;
+            border: 1px solid #ccd3dc;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-salvar {
+            background: #1769aa;
+            color: white;
+        }
+
+        .btn-cancelar {
+            background: #e5e9ef;
+            color: #333;
+        }
+
+        .btn-editar {
+            background: #e9a23b;
+            color: white;
+        }
+
+        .btn-excluir {
+            background: #dc3545;
+            color: white;
+        }
+
+        .busca {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd3dc;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            box-sizing: border-box;
+        }
+
+        .tabela-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e9ef;
+        }
+
+        th {
+            background: #f3f6fa;
+            color: #183b63;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .ativo {
+            background: #d9f4e2;
+            color: #16723a;
+        }
+
+        .inativo {
+            background: #fce1e1;
+            color: #a52626;
+        }
+
+        #mensagem {
+            margin: 12px 0;
+            font-weight: 600;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tecnicos-container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>W3M2Engenharias</h1>
+    <nav>
+        <a href="index.html">Início</a>
+        <a href="nova-vistoria.html">Nova Vistoria</a>
+        <a href="tecnicos.html">Técnicos</a>
+        <a href="relatorios.html">Relatórios</a>
+    </nav>
+</header>
+
+<main class="tecnicos-container">
+
+    <h1>Gestão Técnica</h1>
+    <p>Cadastro e gerenciamento dos profissionais responsáveis pelas vistorias.</p>
+
+    <section class="tecnicos-card">
+        <h2 id="tituloFormulario">Cadastrar Técnico</h2>
+
+        <form id="formTecnico">
+
+            <div class="form-grid">
+
+                <div class="campo">
+                    <label for="nome">Nome completo *</label>
+                    <input id="nome" name="nome" required maxlength="120">
+                </div>
+
+                <div class="campo">
+                    <label for="cpf">CPF</label>
+                    <input id="cpf" name="cpf" placeholder="000.000.000-00"
+                           maxlength="14">
+                </div>
+
+                <div class="campo">
+                    <label for="especialidade">Especialidade *</label>
+                    <select id="especialidade" name="especialidade" required>
+                        <option value="">Selecione</option>
+                        <option>Elétrica</option>
+                        <option>Hidráulica</option>
+                        <option>Construção Civil</option>
+                        <option>Pintura</option>
+                        <option>Acabamento</option>
+                        <option>Engenharia Civil</option>
+                        <option>Engenharia Elétrica</option>
+                        <option>Outros</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="telefone">Telefone</label>
+                    <input id="telefone" name="telefone"
+                           placeholder="(00) 00000-0000">
+                </div>
+
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input id="email" name="email" type="email">
+                </div>
+
+                <div class="campo">
+                    <label for="status">Situação *</label>
+                    <select id="status" name="status" required>
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="acoes">
+                <button class="btn btn-salvar" type="submit">
+                    Salvar Técnico
+                </button>
+
+                <button class="btn btn-cancelar" type="button"
+                        id="cancelarEdicao" hidden>
+                    Cancelar
+                </button>
+            </div>
+
+        </form>
+
+        <div id="mensagem" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="tecnicos-card">
+
+        <h2>Profissionais Cadastrados</h2>
+
+        <input
+            type="search"
+            id="pesquisa"
+            class="busca"
+            placeholder="Pesquisar por nome ou especialidade..."
+        >
+
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Especialidade</th>
+                        <th>Telefone</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaTecnicos">
+                    <tr>
+                        <td colspan="5">Carregando profissionais...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    W3M2Engenharias © 2026 | Gestão Técnica e Qualidade
+</footer>
+
+<script src="js/tecnicos.js" defer></script>
+
+</body>
+</html>
