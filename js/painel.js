@@ -1,10 +1,9 @@
 /* =====================================================
    W3M2ENGENHARIAS
-   PAINEL PRINCIPAL
+   PAINEL PRINCIPAL - SPA
 ===================================================== */
 
 import { API } from './api.js';
-
 
 // =====================================================
 // RENDERIZAR PAINEL
@@ -14,9 +13,12 @@ export async function renderizarPainel() {
 
     const app = document.getElementById('app');
 
-    app.innerHTML = `
+    if (!app) {
+        console.error('Elemento #app não encontrado.');
+        return;
+    }
 
-        <!-- APRESENTAÇÃO -->
+    app.innerHTML = `
 
         <section class="hero mb-4 p-4 rounded">
 
@@ -37,8 +39,7 @@ export async function renderizarPainel() {
                         acompanhe os registros de vistorias técnicas.
                     </p>
 
-                    <a href="/servicos"
-                       data-link
+                    <a href="#/servicos"
                        class="btn btn-warning fw-bold">
 
                         <i class="bi bi-plus-circle"></i>
@@ -46,8 +47,7 @@ export async function renderizarPainel() {
 
                     </a>
 
-                    <a href="/relatorio"
-                       data-link
+                    <a href="#/relatorio"
                        class="btn btn-outline-light ms-2">
 
                         <i class="bi bi-file-earmark-text"></i>
@@ -61,7 +61,6 @@ export async function renderizarPainel() {
 
                     <i class="bi bi-building-check"
                        style="font-size:100px">
-
                     </i>
 
                 </div>
@@ -70,70 +69,36 @@ export async function renderizarPainel() {
 
         </section>
 
-
-        <!-- INDICADORES -->
-
         <section class="mb-4">
 
             <h4 class="fw-bold mb-3">
-
                 <i class="bi bi-speedometer2"></i>
                 Painel de Controle
-
             </h4>
 
             <div class="row g-3">
 
-                ${criarIndicador(
-                    'Empresas',
-                    'totalEmpresas',
-                    'bi-buildings'
-                )}
+                ${criarIndicador('Empresas', 'totalEmpresas', 'bi-buildings')}
 
-                ${criarIndicador(
-                    'Empreendimentos',
-                    'totalEmpreendimentos',
-                    'bi-building'
-                )}
+                ${criarIndicador('Empreendimentos', 'totalEmpreendimentos', 'bi-building')}
 
-                ${criarIndicador(
-                    'Imóveis',
-                    'totalImoveis',
-                    'bi-house-door'
-                )}
+                ${criarIndicador('Imóveis', 'totalImoveis', 'bi-house-door')}
 
-                ${criarIndicador(
-                    'Equipes',
-                    'totalEquipes',
-                    'bi-people'
-                )}
+                ${criarIndicador('Equipes', 'totalEquipes', 'bi-people')}
 
-                ${criarIndicador(
-                    'Técnicos',
-                    'totalTecnicos',
-                    'bi-person-badge'
-                )}
+                ${criarIndicador('Técnicos', 'totalTecnicos', 'bi-person-badge')}
 
-                ${criarIndicador(
-                    'Vistorias',
-                    'totalServicos',
-                    'bi-clipboard-check'
-                )}
+                ${criarIndicador('Vistorias', 'totalServicos', 'bi-clipboard-check')}
 
             </div>
 
         </section>
 
-
-        <!-- MÓDULOS -->
-
         <section class="mb-4">
 
             <h4 class="fw-bold mb-3">
-
                 <i class="bi bi-grid"></i>
                 Módulos do Sistema
-
             </h4>
 
             <div class="row g-3">
@@ -150,6 +115,27 @@ export async function renderizarPainel() {
                     'Consulte os empreendimentos cadastrados.',
                     'bi-building',
                     '/empreendimentos'
+                )}
+
+                ${criarModulo(
+                    'Imóveis',
+                    'Gerencie imóveis e apartamentos.',
+                    'bi-house-door',
+                    '/imoveis'
+                )}
+
+                ${criarModulo(
+                    'Equipes',
+                    'Organize as equipes técnicas.',
+                    'bi-people',
+                    '/equipes'
+                )}
+
+                ${criarModulo(
+                    'Técnicos',
+                    'Gerencie os profissionais responsáveis.',
+                    'bi-person-badge',
+                    '/tecnicos'
                 )}
 
                 ${criarModulo(
@@ -170,16 +156,10 @@ export async function renderizarPainel() {
 
         </section>
 
-
-        <!-- MENSAGEM -->
-
         <div id="mensagemPainel"
              class="alert"
              hidden>
         </div>
-
-
-        <!-- RODAPÉ DO PAINEL -->
 
         <div class="card border-0 shadow-sm">
 
@@ -194,9 +174,7 @@ export async function renderizarPainel() {
                     </h6>
 
                     <p class="text-muted small mb-0">
-
                         Plataforma de Gestão Técnica e Qualidade.
-
                     </p>
 
                 </div>
@@ -207,11 +185,8 @@ export async function renderizarPainel() {
 
     `;
 
-
     await carregarIndicadores();
-
 }
-
 
 // =====================================================
 // CRIAR INDICADORES
@@ -220,7 +195,6 @@ export async function renderizarPainel() {
 function criarIndicador(titulo, id, icone) {
 
     return `
-
         <div class="col-6 col-lg-4 col-xl-2">
 
             <div class="card indicador-card h-100">
@@ -229,24 +203,17 @@ function criarIndicador(titulo, id, icone) {
 
                     <i class="bi ${icone} indicador-icon"></i>
 
-                    <p class="text-muted mb-1">
-                        ${titulo}
-                    </p>
+                    <p class="text-muted mb-1">${titulo}</p>
 
-                    <h3 id="${id}">
-                        -
-                    </h3>
+                    <h3 id="${id}">-</h3>
 
                 </div>
 
             </div>
 
         </div>
-
     `;
-
 }
-
 
 // =====================================================
 // CRIAR MÓDULOS
@@ -255,11 +222,9 @@ function criarIndicador(titulo, id, icone) {
 function criarModulo(titulo, descricao, icone, rota) {
 
     return `
+        <div class="col-md-6 col-lg-4">
 
-        <div class="col-md-6 col-lg-3">
-
-            <a href="${rota}"
-               data-link
+            <a href="#${rota}"
                class="text-decoration-none">
 
                 <div class="card modulo-card h-100">
@@ -268,13 +233,9 @@ function criarModulo(titulo, descricao, icone, rota) {
 
                         <i class="bi ${icone} modulo-icon"></i>
 
-                        <h5 class="fw-bold mt-3">
-                            ${titulo}
-                        </h5>
+                        <h5 class="fw-bold mt-3">${titulo}</h5>
 
-                        <p class="text-muted">
-                            ${descricao}
-                        </p>
+                        <p class="text-muted">${descricao}</p>
 
                         <span class="text-primary fw-bold">
                             Acessar módulo
@@ -287,11 +248,8 @@ function criarModulo(titulo, descricao, icone, rota) {
             </a>
 
         </div>
-
     `;
-
 }
-
 
 // =====================================================
 // CARREGAR INDICADORES
@@ -299,62 +257,59 @@ function criarModulo(titulo, descricao, icone, rota) {
 
 async function carregarIndicadores() {
 
-    try {
+    const consultas = [
+        ['totalEmpresas', 'listarEmpresas'],
+        ['totalEmpreendimentos', 'listarEmpreendimentos'],
+        ['totalImoveis', 'listarImoveis'],
+        ['totalEquipes', 'listarEquipes'],
+        ['totalTecnicos', 'listarTecnicos'],
+        ['totalServicos', 'listarServicos']
+    ];
 
-        const [
-            empresas,
-            empreendimentos,
-            imoveis,
-            equipes,
-            tecnicos,
-            servicos
-        ] = await Promise.all([
+    const resultados = await Promise.allSettled(
 
-            API.listarEmpresas(),
-            API.listarEmpreendimentos(),
-            API.listarImoveis(),
-            API.listarEquipes(),
-            API.listarTecnicos(),
-            API.listarServicos()
+        consultas.map(async ([id, metodo]) => {
 
-        ]);
+            if (typeof API[metodo] !== 'function') {
+                throw new Error(`Método API.${metodo} não encontrado.`);
+            }
 
+            const dados = await API[metodo]();
 
-        atualizarIndicador('totalEmpresas', empresas.length);
+            if (!Array.isArray(dados)) {
+                throw new Error(`Resposta inválida em API.${metodo}.`);
+            }
 
-        atualizarIndicador(
-            'totalEmpreendimentos',
-            empreendimentos.length
-        );
+            atualizarIndicador(id, dados.length);
 
-        atualizarIndicador('totalImoveis', imoveis.length);
+        })
 
-        atualizarIndicador('totalEquipes', equipes.length);
+    );
 
-        atualizarIndicador('totalTecnicos', tecnicos.length);
+    const falhas = resultados.filter(
+        resultado => resultado.status === 'rejected'
+    );
 
-        atualizarIndicador('totalServicos', servicos.length);
+    if (falhas.length > 0) {
 
+        console.error('Falhas nos indicadores:', falhas);
 
-    } catch (erro) {
+        const mensagem = document.getElementById('mensagemPainel');
 
-        console.error('Erro ao carregar painel:', erro);
+        if (mensagem) {
 
-        const mensagem = document.getElementById(
-            'mensagemPainel'
-        );
+            mensagem.className = 'alert alert-warning';
 
-        mensagem.className = 'alert alert-warning';
+            mensagem.textContent =
+                `${falhas.length} indicador(es) não puderam ser carregados. Verifique a API.`;
 
-        mensagem.textContent =
-            'Não foi possível carregar os indicadores. Verifique se a API está funcionando.';
+            mensagem.hidden = false;
 
-        mensagem.hidden = false;
+        }
 
     }
 
 }
-
 
 // =====================================================
 // ATUALIZAR INDICADOR
@@ -365,9 +320,7 @@ function atualizarIndicador(id, valor) {
     const elemento = document.getElementById(id);
 
     if (elemento) {
-
         elemento.textContent = valor;
-
     }
 
 }
