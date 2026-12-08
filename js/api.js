@@ -9,13 +9,15 @@
 // CONFIGURAÇÃO
 // =====================================================
 
-// Informe aqui a URL real da sua API.
-// Exemplo: https://seu-servidor.com
-
-const API_URL = 'SUA_URL_REAL_DA_API';
+// =====================================================
+// CONFIGURAÇÃO DA API
+// =====================================================
 
 // =====================================================
-// REQUISIÇÕES CENTRAIS
+// CONFIGURAÇÃO DA API
+// =====================================================
+
+const API_URL = 'http://localhost:3000';
 // =====================================================
 
 async function requisicao(endpoint, metodo = 'GET', dados = null) {
