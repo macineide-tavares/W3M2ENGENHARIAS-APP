@@ -2,64 +2,66 @@
 /* =====================================================
    W3M2ENGENHARIAS
    API CENTRAL
-   CRUD - EMPRESAS, EMPREENDIMENTOS,
-   IMOVEIS, EQUIPES, TECNICOS E SERVICOS
+   CRUD COMPLETO
 ===================================================== */
 
 // =====================================================
 // CONFIGURAÇÃO
 // =====================================================
 
-// Substitua pela URL do seu servidor JSON quando
-// ele estiver hospedado.
-//
-// Exemplo: https://seu-servidor.com/api
+// Informe aqui a URL real da sua API.
+// Exemplo: https://seu-servidor.com
 
-const API_URL = 'COLOQUE_AQUI_A_URL_DA_API';
+const API_URL = 'SUA_URL_REAL_DA_API';
 
 // =====================================================
-// FUNÇÃO CENTRAL DE REQUISIÇÕES
+// REQUISIÇÕES CENTRAIS
 // =====================================================
 
 async function requisicao(endpoint, metodo = 'GET', dados = null) {
 
     if (
         !API_URL ||
-        API_URL === 'COLOQUE_AQUI_A_URL_DA_API'
+        API_URL === 'SUA_URL_REAL_DA_API'
     ) {
+        throw new Error(
+            'Configure a URL do servidor da API.'
+        );
+    }
+
+    const opcoes = {
+        method: metodo,
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        }
+    };
+
+    if (dados !== null) {
+        opcoes.body = JSON.stringify(dados);
+    }
+
+    let resposta;
+
+    try {
+
+        resposta = await fetch(
+            `${API_URL.replace(/\/+$/, '')}/${endpoint}`,
+            opcoes
+        );
+
+    } catch (erro) {
 
         throw new Error(
-            'API não configurada. Informe a URL do servidor.'
+            'Não foi possível conectar ao servidor da API.'
         );
 
     }
 
-    const opcoes = {
-
-        method: metodo,
-
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        }
-
-    };
-
-    if (dados !== null) {
-
-        opcoes.body = JSON.stringify(dados);
-
-    }
-
-    const resposta = await fetch(
-        `${API_URL.replace(/\/$/, '')}/${endpoint}`,
-        opcoes
-    );
-
     if (!resposta.ok) {
 
         throw new Error(
-            `Erro na API: ${resposta.status} - ${resposta.statusText}`
+            `Erro HTTP ${resposta.status}: ${resposta.statusText}`
         );
 
     }
@@ -68,12 +70,28 @@ async function requisicao(endpoint, metodo = 'GET', dados = null) {
         return null;
     }
 
-    return resposta.json();
+    const texto = await resposta.text();
+
+    if (!texto) {
+        return null;
+    }
+
+    try {
+
+        return JSON.parse(texto);
+
+    } catch {
+
+        throw new Error(
+            'O servidor retornou uma resposta inválida.'
+        );
+
+    }
 
 }
 
 // =====================================================
-// FUNÇÕES CRUD
+// GERADOR DE CRUD
 // =====================================================
 
 function criarCRUD(endpoint) {
@@ -85,7 +103,9 @@ function criarCRUD(endpoint) {
         },
 
         buscar(id) {
-            return requisicao(`${endpoint}/${encodeURIComponent(id)}`);
+            return requisicao(
+                `${endpoint}/${encodeURIComponent(id)}`
+            );
         },
 
         cadastrar(dados) {
@@ -112,7 +132,7 @@ function criarCRUD(endpoint) {
 }
 
 // =====================================================
-// MÓDULOS DA API
+// MÓDULOS
 // =====================================================
 
 const empresas = criarCRUD('empresas');
