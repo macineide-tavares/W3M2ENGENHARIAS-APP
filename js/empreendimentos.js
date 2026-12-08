@@ -1,7 +1,8 @@
-/* =====================================================
-   W3M2ENGENHARIAS
-   MÓDULO DE EMPREENDIMENTOS
-===================================================== */
+// =====================================================
+// W3M2ENGENHARIAS
+// MÓDULO DE EMPREENDIMENTOS
+// SPA + BOOTSTRAP + GITHUB PAGES
+// =====================================================
 
 import { API } from './api.js';
 
@@ -14,29 +15,41 @@ export async function renderizarEmpreendimentos() {
 
     const app = document.getElementById('app');
 
+    if (!app) {
+        console.error('Elemento #app não encontrado.');
+        return;
+    }
+
     app.innerHTML = `
 
-        <div class="mb-4">
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-4">
 
-            <h2 class="fw-bold">
-                <i class="bi bi-building"></i>
-                Empreendimentos
-            </h2>
+            <div>
 
-            <p class="text-muted">
-                Cadastro e gerenciamento de empreendimentos.
-            </p>
+                <h2 class="fw-bold">
+                    <i class="bi bi-building"></i>
+                    Empreendimentos
+                </h2>
+
+                <p class="text-muted">
+                    Cadastro e gerenciamento de empreendimentos.
+                </p>
+
+            </div>
 
         </div>
 
 
         <!-- FORMULÁRIO -->
 
-        <div class="card mb-4">
+        <div class="card mb-4 shadow-sm">
 
             <div class="card-header bg-white fw-bold">
+
                 <i class="bi bi-plus-circle text-primary"></i>
                 Cadastrar Empreendimento
+
             </div>
 
             <div class="card-body">
@@ -57,8 +70,7 @@ export async function renderizarEmpreendimentos() {
                                 class="form-control"
                                 maxlength="120"
                                 placeholder="Nome do empreendimento"
-                                required
-                            >
+                                required>
 
                         </div>
 
@@ -72,11 +84,10 @@ export async function renderizarEmpreendimentos() {
                             <select
                                 id="empresaEmpreendimento"
                                 class="form-select"
-                                required
-                            >
+                                required>
 
                                 <option value="">
-                                    Selecione uma empresa
+                                    Carregando empresas...
                                 </option>
 
                             </select>
@@ -95,8 +106,7 @@ export async function renderizarEmpreendimentos() {
                                 id="enderecoEmpreendimento"
                                 class="form-control"
                                 maxlength="200"
-                                placeholder="Endereço"
-                            >
+                                placeholder="Endereço">
 
                         </div>
 
@@ -112,8 +122,7 @@ export async function renderizarEmpreendimentos() {
                                 id="cidadeEmpreendimento"
                                 class="form-control"
                                 maxlength="100"
-                                placeholder="Cidade"
-                            >
+                                placeholder="Cidade">
 
                         </div>
 
@@ -121,7 +130,7 @@ export async function renderizarEmpreendimentos() {
                         <div class="col-md-6">
 
                             <label class="form-label">
-                                Estado
+                                Estado (UF)
                             </label>
 
                             <input
@@ -129,8 +138,7 @@ export async function renderizarEmpreendimentos() {
                                 id="estadoEmpreendimento"
                                 class="form-control"
                                 maxlength="2"
-                                placeholder="UF"
-                            >
+                                placeholder="UF">
 
                         </div>
 
@@ -143,8 +151,7 @@ export async function renderizarEmpreendimentos() {
 
                             <select
                                 id="tipoEmpreendimento"
-                                class="form-select"
-                            >
+                                class="form-select">
 
                                 <option value="">
                                     Selecione
@@ -179,11 +186,19 @@ export async function renderizarEmpreendimentos() {
 
                             <button
                                 type="submit"
-                                class="btn btn-primary"
-                            >
+                                class="btn btn-primary">
 
                                 <i class="bi bi-save"></i>
                                 Salvar Empreendimento
+
+                            </button>
+
+                            <button
+                                type="reset"
+                                class="btn btn-outline-secondary ms-2">
+
+                                <i class="bi bi-eraser"></i>
+                                Limpar
 
                             </button>
 
@@ -200,15 +215,17 @@ export async function renderizarEmpreendimentos() {
 
         <!-- MENSAGEM -->
 
-        <div id="mensagemEmpreendimento"
-             class="alert"
-             hidden>
+        <div
+            id="mensagemEmpreendimento"
+            class="alert"
+            role="alert"
+            hidden>
         </div>
 
 
         <!-- LISTAGEM -->
 
-        <div class="card">
+        <div class="card shadow-sm">
 
             <div class="card-header bg-white fw-bold">
 
@@ -221,7 +238,7 @@ export async function renderizarEmpreendimentos() {
 
                 <div class="table-responsive">
 
-                    <table class="table table-hover">
+                    <table class="table table-hover table-striped align-middle">
 
                         <thead>
 
@@ -240,7 +257,10 @@ export async function renderizarEmpreendimentos() {
                             <tr>
                                 <td colspan="5"
                                     class="text-center">
+
+                                    <span class="spinner-border spinner-border-sm"></span>
                                     Carregando...
+
                                 </td>
                             </tr>
 
@@ -257,12 +277,12 @@ export async function renderizarEmpreendimentos() {
     `;
 
 
-    // CARREGAR EMPRESAS NO SELECT
+    // CARREGAR EMPRESAS
 
     await carregarEmpresas();
 
 
-    // EVENTO DO FORMULÁRIO
+    // CADASTRO
 
     document
         .getElementById('formEmpreendimento')
@@ -272,7 +292,7 @@ export async function renderizarEmpreendimentos() {
         );
 
 
-    // LISTAR EMPREENDIMENTOS
+    // LISTAGEM
 
     await listarEmpreendimentos();
 
@@ -280,7 +300,7 @@ export async function renderizarEmpreendimentos() {
 
 
 // =====================================================
-// CARREGAR EMPRESAS
+// CARREGAR EMPRESAS NO SELECT
 // =====================================================
 
 async function carregarEmpresas() {
@@ -292,6 +312,16 @@ async function carregarEmpresas() {
     try {
 
         const empresas = await API.listarEmpresas();
+
+        if (!Array.isArray(empresas)) {
+            throw new Error('Resposta inválida da API.');
+        }
+
+        select.innerHTML = `
+            <option value="">
+                Selecione uma empresa
+            </option>
+        `;
 
         empresas.forEach(empresa => {
 
@@ -305,10 +335,28 @@ async function carregarEmpresas() {
 
         });
 
+        if (empresas.length === 0) {
+
+            select.innerHTML = `
+                <option value="">
+                    Cadastre uma empresa primeiro
+                </option>
+            `;
+
+        }
+
     } catch (erro) {
 
+        console.error('Erro ao carregar empresas:', erro);
+
+        select.innerHTML = `
+            <option value="">
+                Erro ao carregar empresas
+            </option>
+        `;
+
         mostrarMensagem(
-            'Não foi possível carregar as empresas.',
+            'Não foi possível carregar as empresas. Verifique a API.',
             'danger'
         );
 
@@ -325,13 +373,18 @@ async function cadastrarEmpreendimento(evento) {
 
     evento.preventDefault();
 
+    const formulario = document.getElementById(
+        'formEmpreendimento'
+    );
+
     const selectEmpresa = document.getElementById(
         'empresaEmpreendimento'
     );
 
+    const empresaId = selectEmpresa.value;
+
     const empresaSelecionada =
         selectEmpresa.options[selectEmpresa.selectedIndex];
-
 
     const dados = {
 
@@ -339,9 +392,11 @@ async function cadastrarEmpreendimento(evento) {
             .getElementById('nomeEmpreendimento')
             .value.trim(),
 
-        empresaId: selectEmpresa.value,
+        empresaId: empresaId,
 
-        empresaNome: empresaSelecionada.textContent,
+        empresaNome: empresaSelecionada
+            ? empresaSelecionada.textContent
+            : '',
 
         endereco: document
             .getElementById('enderecoEmpreendimento')
@@ -353,7 +408,8 @@ async function cadastrarEmpreendimento(evento) {
 
         estado: document
             .getElementById('estadoEmpreendimento')
-            .value.trim().toUpperCase(),
+            .value.trim()
+            .toUpperCase(),
 
         tipo: document
             .getElementById('tipoEmpreendimento')
@@ -364,10 +420,23 @@ async function cadastrarEmpreendimento(evento) {
     };
 
 
-    if (!dados.nome || !dados.empresaId) {
+    // VALIDAR CAMPOS
+
+    if (!dados.nome) {
 
         mostrarMensagem(
-            'Preencha o nome e selecione a empresa responsável.',
+            'Informe o nome do empreendimento.',
+            'warning'
+        );
+
+        return;
+
+    }
+
+    if (!dados.empresaId) {
+
+        mostrarMensagem(
+            'Selecione a empresa responsável.',
             'warning'
         );
 
@@ -376,7 +445,20 @@ async function cadastrarEmpreendimento(evento) {
     }
 
 
+    // ENVIAR PARA API
+
     try {
+
+        const botao = formulario.querySelector(
+            'button[type="submit"]'
+        );
+
+        botao.disabled = true;
+
+        botao.innerHTML = `
+            <span class="spinner-border spinner-border-sm"></span>
+            Salvando...
+        `;
 
         await API.cadastrarEmpreendimento(dados);
 
@@ -385,18 +467,34 @@ async function cadastrarEmpreendimento(evento) {
             'success'
         );
 
-        document
-            .getElementById('formEmpreendimento')
-            .reset();
+        formulario.reset();
 
         await listarEmpreendimentos();
 
     } catch (erro) {
 
+        console.error(
+            'Erro ao cadastrar empreendimento:',
+            erro
+        );
+
         mostrarMensagem(
-            erro.message,
+            erro.message || 'Não foi possível cadastrar o empreendimento.',
             'danger'
         );
+
+    } finally {
+
+        const botao = formulario.querySelector(
+            'button[type="submit"]'
+        );
+
+        botao.disabled = false;
+
+        botao.innerHTML = `
+            <i class="bi bi-save"></i>
+            Salvar Empreendimento
+        `;
 
     }
 
@@ -418,35 +516,36 @@ async function listarEmpreendimentos() {
         const empreendimentos =
             await API.listarEmpreendimentos();
 
+        if (!Array.isArray(empreendimentos)) {
+            throw new Error('Resposta inválida da API.');
+        }
 
         if (empreendimentos.length === 0) {
 
             tabela.innerHTML = `
-
                 <tr>
-
                     <td colspan="5"
                         class="text-center text-muted">
 
+                        <i class="bi bi-building"></i>
                         Nenhum empreendimento cadastrado.
 
                     </td>
-
                 </tr>
-
             `;
 
             return;
 
         }
 
-
         tabela.innerHTML = empreendimentos.map(item => `
 
             <tr>
 
                 <td>
-                    <strong>${escaparHTML(item.nome)}</strong>
+                    <strong>
+                        ${escaparHTML(item.nome)}
+                    </strong>
                 </td>
 
                 <td>
@@ -464,9 +563,11 @@ async function listarEmpreendimentos() {
                 <td>
 
                     <button
+                        type="button"
                         class="btn btn-sm btn-danger"
                         data-excluir="${escaparHTML(item.id)}"
-                        title="Excluir empreendimento">
+                        title="Excluir empreendimento"
+                        aria-label="Excluir empreendimento">
 
                         <i class="bi bi-trash"></i>
 
@@ -478,6 +579,8 @@ async function listarEmpreendimentos() {
 
         `).join('');
 
+
+        // EVENTOS DOS BOTÕES DE EXCLUSÃO
 
         tabela.querySelectorAll('[data-excluir]')
             .forEach(botao => {
@@ -494,21 +597,21 @@ async function listarEmpreendimentos() {
 
     } catch (erro) {
 
-        console.error(erro);
+        console.error(
+            'Erro ao listar empreendimentos:',
+            erro
+        );
 
         tabela.innerHTML = `
-
             <tr>
-
                 <td colspan="5"
                     class="text-center text-danger">
 
+                    <i class="bi bi-exclamation-triangle"></i>
                     Erro ao carregar empreendimentos.
 
                 </td>
-
             </tr>
-
         `;
 
     }
@@ -522,11 +625,11 @@ async function listarEmpreendimentos() {
 
 async function excluirEmpreendimento(id) {
 
-    const confirmar = confirm(
+    if (!confirm(
         'Deseja realmente excluir este empreendimento?'
-    );
-
-    if (!confirmar) return;
+    )) {
+        return;
+    }
 
     try {
 
@@ -541,8 +644,13 @@ async function excluirEmpreendimento(id) {
 
     } catch (erro) {
 
+        console.error(
+            'Erro ao excluir empreendimento:',
+            erro
+        );
+
         mostrarMensagem(
-            erro.message,
+            erro.message || 'Não foi possível excluir o empreendimento.',
             'danger'
         );
 
@@ -552,7 +660,7 @@ async function excluirEmpreendimento(id) {
 
 
 // =====================================================
-// MENSAGENS
+// MENSAGENS DO SISTEMA
 // =====================================================
 
 function mostrarMensagem(texto, tipo) {
@@ -560,6 +668,8 @@ function mostrarMensagem(texto, tipo) {
     const mensagem = document.getElementById(
         'mensagemEmpreendimento'
     );
+
+    if (!mensagem) return;
 
     mensagem.className = `alert alert-${tipo}`;
 
@@ -576,7 +686,7 @@ function mostrarMensagem(texto, tipo) {
 
 function escaparHTML(valor) {
 
-    return String(valor).replace(/[&<>"']/g, caractere => ({
+    return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
 
         '&': '&amp;',
         '<': '&lt;',
@@ -587,3 +697,4 @@ function escaparHTML(valor) {
     })[caractere]);
 
 }
+
